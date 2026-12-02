@@ -2,6 +2,30 @@
 
 All notable changes to Khmer Calendar Manager and its canonical event data catalog are documented in this file.
 
+## 0.5.1 — 2026-12-03
+
+### Engine & Dependencies
+
+- Refreshed `package-lock.json`, including Rollup 4.63.5 → 4.69.3.
+
+### Catalog & Knowledge
+
+- **Traditional Khmer wedding**
+  - Added the UNESCO inscription milestone on 2 December 2026 and the annual observance beginning on 2 December 2027.
+  - Added Khmer and English “Learn More” entries for both events.
+- **Royal Ballet and Sbek Thom**
+  - Corrected the calendar titles for the 2003 and 2005 UNESCO proclamations. Both traditions entered the Representative List on 4 November 2008.
+- **Chapei Dang Veng and Kun Lbokator**
+  - Documented UNESCO’s 29 November 2016 Chapei announcement and the Cambodian ministry’s 30 November date, which the calendar uses for the anniversary.
+  - Updated the Kun Lbokator entries with UNESCO’s account tracing the martial art to the first century.
+- Exported **Data v0.5.1** from **Workspace Revision 28** as `data/exports/khmer-calendar-data-0.5.1.json`.
+
+### Verification
+
+- Verified that all 141 catalog events have matching bilingual knowledge entries and that the December 2 preview shows both the wedding and tugging observances in 2026 and 2027.
+
+---
+
 ## 0.5.0 — 2026-09-26
 
 ### Engine & Dependencies

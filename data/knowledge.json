@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "note": "Knowledge checked and written by Gemini 3.8 Flash Extended and GPT5.6 Sol High on 2026-09-22.",
-    "catalogDataVersion": "0.5.0"
+    "note": "Knowledge checked and written by Gemini 3.8 Flash Extended and GPT5.6 Sol High on 2026-09-22. UNESCO heritage updates proposed by Gemini and checked against UNESCO and Cambodian government records by Codex on 2026-12-03.",
+    "catalogDataVersion": "0.5.1"
   },
   "entries": [
     {
@@ -425,8 +425,8 @@
       "category": "unesco",
       "name_km": "ខួបរបាំព្រះរាជទ្រព្យប្រកាសទទួលស្គាល់ដោយយូណេស្កូ",
       "name_en": "Royal Ballet of Cambodia — UNESCO Proclamation",
-      "summary_km": "រំលឹកការប្រកាសទទួលស្គាល់របាំព្រះរាជទ្រព្យជាស្នាដៃឯកបេតិកភណ្ឌអរូបីមនុស្សជាតិនៅថ្ងៃទី៧ ខែវិច្ឆិកា ឆ្នាំ២០០៣ (និងចុះបញ្ជីតំណាងក្នុងឆ្នាំ២០០៨)។",
-      "summary_en": "Commemorates the November 7, 2003 UNESCO proclamation of the Royal Ballet as an Intangible Cultural Heritage Masterpiece (formally inscribed in 2008)."
+      "summary_km": "នៅថ្ងៃទី៧ ខែវិច្ឆិកា ឆ្នាំ២០០៣ អង្គការយូណេស្កូបានប្រកាសទទួលស្គាល់របាំព្រះរាជទ្រព្យជាស្នាដៃឯកនៃបេតិកភណ្ឌផ្ទាល់មាត់ និងអរូបីនៃមនុស្សជាតិ។ របាំព្រះរាជទ្រព្យត្រូវបានបញ្ចូលក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិនៅថ្ងៃទី៤ ខែវិច្ឆិកា ឆ្នាំ២០០៨។",
+      "summary_en": "On November 7, 2003, UNESCO proclaimed the Royal Ballet of Cambodia a Masterpiece of the Oral and Intangible Heritage of Humanity. The ballet entered the Representative List of the Intangible Cultural Heritage of Humanity on November 4, 2008."
     },
     {
       "id": "independence_day",
@@ -449,8 +449,8 @@
       "category": "unesco",
       "name_km": "ខួបល្ខោនស្រមោលស្បែកធំប្រកាសទទួលស្គាល់ដោយយូណេស្កូ",
       "name_en": "Khmer Shadow Theatre — UNESCO Proclamation",
-      "summary_km": "រំលឹកការប្រកាសទទួលស្គាល់ល្ខោនស្បែកធំជាស្នាដៃឯកបេតិកភណ្ឌអរូបីនៃមនុស្សជាតិនៅថ្ងៃទី២៥ ខែវិច្ឆិកា ឆ្នាំ២០០៥ (និងចុះបញ្ជីតំណាងក្នុងឆ្នាំ២០០៨)។",
-      "summary_en": "Commemorates the November 25, 2005 UNESCO proclamation of Sbek Thom shadow puppetry as an Intangible Cultural Heritage Masterpiece (formally inscribed in 2008)."
+      "summary_km": "នៅថ្ងៃទី២៥ ខែវិច្ឆិកា ឆ្នាំ២០០៥ អង្គការយូណេស្កូបានប្រកាសទទួលស្គាល់ល្ខោនស្រមោលស្បែកធំជាស្នាដៃឯកនៃបេតិកភណ្ឌផ្ទាល់មាត់ និងអរូបីនៃមនុស្សជាតិ។ ល្ខោនស្បែកធំត្រូវបានបញ្ចូលក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិនៅថ្ងៃទី៤ ខែវិច្ឆិកា ឆ្នាំ២០០៨។",
+      "summary_en": "On November 25, 2005, UNESCO proclaimed Sbek Thom, Khmer shadow theatre, a Masterpiece of the Oral and Intangible Heritage of Humanity. It entered the Representative List of the Intangible Cultural Heritage of Humanity on November 4, 2008."
     },
     {
       "id": "lkhon_khol_wat_svay_andet_unesco",
@@ -465,16 +465,16 @@
       "category": "unesco",
       "name_km": "ខួបគុនល្បុក្កតោចុះបញ្ជីបេតិកភណ្ឌអរូបីយូណេស្កូ",
       "name_en": "Kun Lbokator — UNESCO list",
-      "summary_km": "រំលឹកការចុះបញ្ជីក្បាច់គុនបុរាណខ្មែរ គុនល្បុក្កតោ ក្នុងបញ្ជីបេតិកភណ្ឌអរូបីនៃមនុស្សជាតិនៅថ្ងៃទី២៩ ខែវិច្ឆិកា ឆ្នាំ២០២២។",
-      "summary_en": "Commemorates the 2022 UNESCO inscription of Kun Lbokator, Cambodia's ancient martial art."
+      "summary_km": "នៅថ្ងៃទី២៩ ខែវិច្ឆិកា ឆ្នាំ២០២២ អង្គការយូណេស្កូបានចុះគុនល្បុក្កតោក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ។ យោងតាមយូណេស្កូ ក្បាច់គុនខ្មែរនេះមានប្រវត្តិតាំងពីសតវត្សទី១ (ឯកសារលេខ 01868 សេចក្តីសម្រេច 17.COM 7.b.1)។",
+      "summary_en": "On November 29, 2022, UNESCO inscribed Kun Lbokator on the Representative List of the Intangible Cultural Heritage of Humanity. UNESCO traces this Cambodian martial art to the first century (file 01868, decision 17.COM 7.b.1)."
     },
     {
       "id": "chapei_dang_veng_unesco",
       "category": "unesco",
       "name_km": "ខួបចាប៉ីដងវែងចុះបញ្ជីបេតិកភណ្ឌអរូបីយូណេស្កូ",
       "name_en": "Chapei Dang Veng — UNESCO list",
-      "summary_km": "រំលឹកការចុះបញ្ជីឧបករណ៍តន្ត្រីប្រពៃណីចាប៉ីដងវែងក្នុងបញ្ជីសង្គ្រោះបន្ទាន់របស់យូណេស្កូនៅថ្ងៃទី២៩ ខែវិច្ឆិកា ឆ្នាំ២០១៦។",
-      "summary_en": "Marks the November 29, 2016 UNESCO inscription of Chapei Dang Veng on the Urgent Safeguarding List."
+      "summary_km": "នៅថ្ងៃទី២៩ ខែវិច្ឆិកា ឆ្នាំ២០១៦ អង្គការយូណេស្កូបានប្រកាសពីការចុះបញ្ជីចាប៉ីដងវែង ដែលជាសិល្បៈច្រៀងអមដោយការដេញចាប៉ី ក្នុងបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីដែលត្រូវការការពារជាបន្ទាន់។ ក្រសួងវប្បធម៌ និងវិចិត្រសិល្បៈកម្ពុជាកត់ត្រាថ្ងៃទី៣០ ខែវិច្ឆិកា ឆ្នាំ២០១៦ ជាថ្ងៃចុះបញ្ជី ហើយនៅកម្ពុជាគេប្រារព្ធខួបនៅថ្ងៃទី៣០ ខែវិច្ឆិកា (ឯកសារលេខ 01165 សេចក្តីសម្រេច 11.COM 10.a.6)។",
+      "summary_en": "On November 29, 2016, UNESCO announced the inscription of Chapei Dang Veng, a Cambodian tradition of singing to the accompaniment of a long-necked lute, on the List of Intangible Cultural Heritage in Need of Urgent Safeguarding. Cambodia’s Ministry of Culture and Fine Arts records November 30, 2016, the date used for the anniversary (file 01165, decision 11.COM 10.a.6)."
     },
     {
       "id": "world_aids_day",
@@ -491,6 +491,14 @@
       "name_en": "Tug of War — UNESCO list",
       "summary_km": "រំលឹកការចុះបញ្ជីល្បែងទាញព្រ័ត្រប្រពៃណីជាបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិនៅថ្ងៃទី២ ខែធ្នូ ឆ្នាំ២០១៥។",
       "summary_en": "Commemorates the 2015 multinational UNESCO inscription of traditional Tug of War rituals and games."
+    },
+    {
+      "id": "traditional_khmer_wedding_unesco",
+      "category": "unesco",
+      "name_km": "ខួបនៃការចុះបញ្ជី «អាពាហ៍ពិពាហ៍ខ្មែរ» ដោយយូណេស្កូ",
+      "name_en": "Traditional Khmer wedding — UNESCO inscription",
+      "summary_km": "នៅថ្ងៃទី២ ខែធ្នូ ឆ្នាំ២០២៦ អង្គការយូណេស្កូបានចុះ «អាពាហ៍ពិពាហ៍ខ្មែរ» ក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ (ឯកសារលេខ 02325 សេចក្តីសម្រេច 21.COM 7.b.45)។ តាមប្រពៃណី ហោរាជ្រើសរើសថ្ងៃរៀបការដោយផ្អែកលើថ្ងៃខែឆ្នាំកំណើតរបស់កូនក្រមុំ និងកូនកំលោះ។ ពិធីមង្គលការអាចប្រព្រឹត្តទៅមួយថ្ងៃ ឬច្រើនថ្ងៃ ដោយមានភ្លេងការប្រគំកំដរកិច្ចពិធីដែលផ្សារភ្ជាប់គ្រួសារទាំងពីរ។ កូនក្រមុំ និងកូនកំលោះផ្លាស់សម្លៀកបំពាក់ប្រពៃណីទៅតាមកិច្ចពិធីនីមួយៗ។",
+      "summary_en": "On December 2, 2026, UNESCO inscribed the traditional Khmer wedding on the Representative List of the Intangible Cultural Heritage of Humanity (file 02325, decision 21.COM 7.b.45). A traditional astrologer chooses the wedding date from the couple’s birth dates. The celebration can last one or more days, with Pleng Kar wedding music accompanying the rituals that bring the two families together. The couple changes into traditional clothing for each stage."
     },
     {
       "id": "disabled_persons_day",
@@ -1017,24 +1025,24 @@
       "category": "milestone",
       "name_km": "ខួបកំណើតរបាំព្រះរាជទ្រព្យប្រកាសទទួលស្គាល់ដោយយូណេស្កូ ២០០៣",
       "name_en": "Milestone: 2003 Royal Ballet Proclamation Origin",
-      "summary_km": "ការប្រកាសជាលើកដំបូងដោយយូណេស្កូនូវរបាំព្រះរាជទ្រព្យជាស្នាដៃឯកនៃបេតិកភណ្ឌអរូបីមនុស្សជាតិ (ចុះបញ្ជីតំណាងផ្លូវការឆ្នាំ២០០៨)។",
-      "summary_en": "The initial proclamation of the Royal Ballet of Cambodia as an intangible cultural masterpiece in 2003 (inscribed on the Representative List in 2008)."
+      "summary_km": "នៅថ្ងៃទី៧ ខែវិច្ឆិកា ឆ្នាំ២០០៣ អង្គការយូណេស្កូបានប្រកាសទទួលស្គាល់របាំព្រះរាជទ្រព្យជាស្នាដៃឯកនៃបេតិកភណ្ឌផ្ទាល់មាត់ និងអរូបីនៃមនុស្សជាតិ។ របាំព្រះរាជទ្រព្យត្រូវបានបញ្ចូលក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិនៅថ្ងៃទី៤ ខែវិច្ឆិកា ឆ្នាំ២០០៨។",
+      "summary_en": "On November 7, 2003, UNESCO proclaimed the Royal Ballet of Cambodia a Masterpiece of the Oral and Intangible Heritage of Humanity. The ballet entered the Representative List of the Intangible Cultural Heritage of Humanity on November 4, 2008."
     },
     {
       "id": "static_khmer_shadow_theatre_inscribed_on_the_representati",
       "category": "milestone",
       "name_km": "ខួបកំណើតល្ខោនស្បែកធំប្រកាសទទួលស្គាល់ដោយយូណេស្កូ ២០០៥",
       "name_en": "Milestone: 2005 Shadow Theatre Proclamation Origin",
-      "summary_km": "ការប្រកាសទទួលស្គាល់ល្ខោនស្រមោលស្បែកធំជាស្នាដៃឯកបេតិកភណ្ឌអរូបីដោយអង្គការយូណេស្កូ (ចុះបញ្ជីតំណាងផ្លូវការឆ្នាំ២០០៨)។",
-      "summary_en": "The 2005 UNESCO proclamation of Khmer Sbek Thom shadow theatre as a masterpiece of intangible heritage (inscribed on the Representative List in 2008)."
+      "summary_km": "នៅថ្ងៃទី២៥ ខែវិច្ឆិកា ឆ្នាំ២០០៥ អង្គការយូណេស្កូបានប្រកាសទទួលស្គាល់ល្ខោនស្រមោលស្បែកធំជាស្នាដៃឯកនៃបេតិកភណ្ឌផ្ទាល់មាត់ និងអរូបីនៃមនុស្សជាតិ។ ល្ខោនស្បែកធំត្រូវបានបញ្ចូលក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិនៅថ្ងៃទី៤ ខែវិច្ឆិកា ឆ្នាំ២០០៨។",
+      "summary_en": "On November 25, 2005, UNESCO proclaimed Sbek Thom, Khmer shadow theatre, a Masterpiece of the Oral and Intangible Heritage of Humanity. It entered the Representative List of the Intangible Cultural Heritage of Humanity on November 4, 2008."
     },
     {
       "id": "static_chapei_dang_veng_inscribed_on_the_list_of_intangib",
       "category": "milestone",
       "name_km": "ខួបកំណើតចាប៉ីដងវែងចុះបញ្ជីយូណេស្កូ ២០១៦",
       "name_en": "Milestone: 2016 Chapei Safeguarding Origin",
-      "summary_km": "ការចុះបញ្ជីចាប៉ីដងវែងក្នុងបញ្ជីបេតិកភណ្ឌត្រូវការការសង្គ្រោះបន្ទាន់នៅថ្ងៃទី២៩ ខែវិច្ឆិកា ឆ្នាំ២០១៦ នៅទីក្រុងអាឌីសអាបាបា។",
-      "summary_en": "The November 29, 2016 inscription of Chapei Dang Veng onto the UNESCO Urgent Safeguarding List in Addis Ababa."
+      "summary_km": "ក្នុងសម័យប្រជុំនៅទីក្រុងអាឌីសអាបាបា អង្គការយូណេស្កូបានចុះបញ្ជីចាប៉ីដងវែង ដែលជាសិល្បៈច្រៀងអមដោយការដេញចាប៉ី ក្នុងបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីដែលត្រូវការការពារជាបន្ទាន់ (ឯកសារលេខ 01165 សេចក្តីសម្រេច 11.COM 10.a.6)។ យូណេស្កូបានប្រកាសសេចក្តីសម្រេចនេះនៅថ្ងៃទី២៩ ខែវិច្ឆិកា ឆ្នាំ២០១៦ ហើយក្រសួងវប្បធម៌ និងវិចិត្រសិល្បៈកម្ពុជាកត់ត្រាថ្ងៃទី៣០ ខែវិច្ឆិកា ឆ្នាំ២០១៦ ជាថ្ងៃចុះបញ្ជី។",
+      "summary_en": "At its session in Addis Ababa, UNESCO inscribed Chapei Dang Veng, a tradition of singing accompanied by a long-necked lute, on the Urgent Safeguarding List (file 01165, decision 11.COM 10.a.6). UNESCO announced the decision on November 29, 2016. Cambodia’s Ministry of Culture and Fine Arts records November 30, 2016."
     },
     {
       "id": "static_lkhon_khol_wat_svay_andet_inscribed_on_the_list_of",
@@ -1049,8 +1057,8 @@
       "category": "milestone",
       "name_km": "ខួបកំណើតគុនល្បុក្កតោចុះបញ្ជីយូណេស្កូ ២០២២",
       "name_en": "Milestone: 2022 Kun Lbokator Inscription Origin",
-      "summary_km": "ការសម្រេចចុះបញ្ជីក្បាច់គុនបុរាណល្បុក្កតោក្នុងបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិនៅប្រទេសម៉ារ៉ុក។",
-      "summary_en": "The November 29, 2022 UNESCO inscription of Kun Lbokator martial arts in Rabat, Morocco."
+      "summary_km": "ក្នុងសម័យប្រជុំនៅទីក្រុងរ៉ាបាត ប្រទេសម៉ារ៉ុក អង្គការយូណេស្កូបានចុះគុនល្បុក្កតោក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិនៅថ្ងៃទី២៩ ខែវិច្ឆិកា ឆ្នាំ២០២២។ យោងតាមយូណេស្កូ ក្បាច់គុនខ្មែរនេះមានប្រវត្តិតាំងពីសតវត្សទី១ (ឯកសារលេខ 01868 សេចក្តីសម្រេច 17.COM 7.b.1)។",
+      "summary_en": "On November 29, 2022, UNESCO inscribed Kun Lbokator on the Representative List of the Intangible Cultural Heritage of Humanity at its session in Rabat, Morocco. UNESCO traces this Cambodian martial art to the first century (file 01868, decision 17.COM 7.b.1)."
     },
     {
       "id": "static_koh_ker_inscribed_on_the_unesco_world_heritage_lis",
@@ -1091,6 +1099,14 @@
       "name_en": "Milestone: 2025 Memorial Sites Inscription Origin",
       "summary_km": "ការសម្រេចចុះបញ្ជីមន្ទីរឃុំឃាំង ម-១៣ ទួលស្លែង និងជើងឯក ជាបេតិកភណ្ឌពិភពលោកដើម្បីសន្តិភាព។",
       "summary_en": "The July 11, 2025 UNESCO World Heritage inscription of Cambodia's memorial sites (M-13, Tuol Sleng, and Choeung Ek)."
+    },
+    {
+      "id": "static_traditional_khmer_wedding_unesco",
+      "category": "milestone",
+      "name_km": "ការចុះបញ្ជី «អាពាហ៍ពិពាហ៍ខ្មែរ» ដោយយូណេស្កូ ឆ្នាំ២០២៦",
+      "name_en": "2026 UNESCO inscription of the traditional Khmer wedding",
+      "summary_km": "នៅថ្ងៃទី២ ខែធ្នូ ឆ្នាំ២០២៦ ក្នុងសម័យប្រជុំលើកទី២១ នៅទីក្រុងសៀមិន ប្រទេសចិន គណៈកម្មាធិការអន្តររដ្ឋាភិបាលរបស់អង្គការយូណេស្កូបានសម្រេចចុះ «អាពាហ៍ពិពាហ៍ខ្មែរ» ក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ (ឯកសារលេខ 02325 សេចក្តីសម្រេច 21.COM 7.b.45)។",
+      "summary_en": "At its 21st session in Xiamen, China, on December 2, 2026, UNESCO’s Intergovernmental Committee inscribed the traditional Khmer wedding on the Representative List of the Intangible Cultural Heritage of Humanity (file 02325, decision 21.COM 7.b.45)."
     },
     {
       "id": "static_world_day_for_safety_and_health_at_work",

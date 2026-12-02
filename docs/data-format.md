@@ -9,7 +9,7 @@ The manager owns the catalog schema. Recurrence configurations use the engine's 
 ```json
 {
   "schemaVersion": 3,
-  "dataVersion": "0.4.2",
+  "dataVersion": "0.5.1",
   "sources": [],
   "events": [],
   "eventCalendars": [],
@@ -57,7 +57,7 @@ Schema version 2 supports recorded event calendars (`eventCalendars`) to preserv
 ### Streamlined dynamic and date-backed events
 For lightweight runtime consumption in downstream applications (Android and PWA), the canonical catalog in `data/workspace.json` streamlines this model:
 - All 9 traditional Chinese festivals (Chinese New Year, Lantern/Spirit Parade, Qingming, Zongzi, Ghost Festival, Mid-Autumn, Winter Solstice, etc.) are computed dynamically across 1900–2100 via `chinese_festival` recurrence rules (`monthPolicy: "cn-reference-utc8"`). Three explicit `overrides` document historical published archive parity for Qingming (2009, 2029) and Zongzi (2013).
-- Remaining non-rule events (26 UNESCO/historical milestones, including the 10 pre-2000 origin dates such as Victory Day 1979-01-07 and Independence 1953-11-09, plus the 1984 Day of Hatred) are modeled directly as first-class `Event` records in `events` with explicit `dates: ["YYYY-MM-DD", ...]`.
+- Remaining non-rule events (27 UNESCO/historical milestones, including the 10 pre-2000 origin dates such as Victory Day 1979-01-07 and Independence 1953-11-09, plus the 1984 Day of Hatred) are modeled directly as first-class `Event` records in `events` with explicit `dates: ["YYYY-MM-DD", ...]`.
 - Consequently, `eventCalendars` is kept empty (`[]`), dropping the uncompressed JSON export bundle down to ~131 KB and eliminating the need for client apps to implement archive-versus-rule precedence logic.
 - Schema-v1 and v2 catalogs are accepted and upgraded in memory. New exports use schema version 3 (which added the `newYearArrivals` catalog section).
 
@@ -95,7 +95,7 @@ An official holiday requires government sources, dates within its calendar year,
 {
   "provenance": {
     "note": "Knowledge checked and written by Gemini 3.8 Flash Extended and GPT5.6 Sol High on 2026-09-22.",
-    "catalogDataVersion": "0.5.0"
+    "catalogDataVersion": "0.5.1"
   },
   "entries": [
     {

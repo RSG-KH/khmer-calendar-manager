@@ -1,8 +1,8 @@
 {
-  "revision": 27,
+  "revision": 28,
   "data": {
     "schemaVersion": 3,
-    "dataVersion": "0.5.0",
+    "dataVersion": "0.5.1",
     "sources": [
       {
         "id": "arrival-s02",
@@ -291,6 +291,14 @@
         "url": "https://lrc.gov.kh/en/annual-holiday-calendar-2026/"
       },
       {
+        "id": "mcfa-intangible-cultural-heritage",
+        "kind": "government",
+        "title": "Intangible Cultural Heritage",
+        "publisher": "Ministry of Culture and Fine Arts, Cambodia",
+        "url": "https://mcfa.gov.kh/intangible-cultural-heritage/",
+        "notes": "The ministry lists November 30, 2016 for Chapei Dang Veng."
+      },
+      {
         "id": "mef-holiday-calendar-2025",
         "title": "2025 calendar of public holidays",
         "publisher": "Ministry of Economy and Finance",
@@ -411,6 +419,54 @@
         "reference": "📜 Anukret No. 230 ANKr.BK, 18 August 2023, signed by Prime Minister Hun Sen",
         "publishedOn": "2023-08-18",
         "notes": "📜 អនុក្រឹត្យលេខ ២៣០ អនក្រ.បក ចុះថ្ងៃទី១៨ ខែសីហា ឆ្នាំ២០២៣ ស្តីពីប្រតិទិនឈប់សម្រាកការងាររបស់មន្ត្រីរាជការ និយោជិត កម្មករ ប្រចាំឆ្នាំ២០២៤ ចុះហត្ថលេខាដោយ សម្តេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន នាយករដ្ឋមន្ត្រី"
+      },
+      {
+        "id": "unesco-ich-01165",
+        "kind": "other",
+        "title": "Chapei Dang Veng",
+        "publisher": "UNESCO",
+        "url": "https://ich.unesco.org/en/USL/chapei-dang-veng-01165",
+        "reference": "File 01165, Decision 11.COM 10.a.6"
+      },
+      {
+        "id": "unesco-ich-01165-announcement",
+        "kind": "other",
+        "title": "UNESCO announcement of the inscription of Chapei Dang Veng",
+        "publisher": "UNESCO",
+        "url": "https://ich.unesco.org/en/news/intangible-heritage-cambodia-will-receive-financial-support-for-the-urgent-safeguarding-of-chapei-dang-veng-musical-tradition-00218",
+        "publishedOn": "2016-11-29"
+      },
+      {
+        "id": "unesco-ich-01868",
+        "kind": "other",
+        "title": "Committee decision on Kun Lbokator, traditional martial arts in Cambodia",
+        "publisher": "UNESCO",
+        "url": "https://ich.unesco.org/en/decisions/17.COM/7.B.1",
+        "reference": "File 01868, Decision 17.COM 7.b.1"
+      },
+      {
+        "id": "unesco-ich-02325",
+        "kind": "other",
+        "title": "Traditional Khmer wedding",
+        "publisher": "UNESCO",
+        "url": "https://ich.unesco.org/en/RL/traditional-khmer-wedding-02325",
+        "reference": "File 02325, Decision 21.COM 7.b.45"
+      },
+      {
+        "id": "unesco-ich-02325-announcement",
+        "kind": "other",
+        "title": "Traditional Khmer wedding is inscribed on UNESCO’s Representative List of the Intangible Cultural Heritage of Humanity",
+        "publisher": "UNESCO",
+        "url": "https://www.unesco.org/en/articles/traditional-khmer-wedding-inscribed-unescos-representative-list-intangible-cultural-heritage",
+        "publishedOn": "2026-12-02"
+      },
+      {
+        "id": "unesco-ich-masterpieces",
+        "kind": "historical",
+        "title": "Proclamation of the Masterpieces of the Oral and Intangible Heritage of Humanity (2001–2005)",
+        "publisher": "UNESCO",
+        "url": "https://ich.unesco.org/en/proclamation-of-masterpieces-of-the-oral-and-intangible-heritage-of-humanity-00103",
+        "notes": "UNESCO incorporated the previously proclaimed Masterpieces into the Representative List on November 4, 2008."
       }
     ],
     "events": [
@@ -1010,7 +1066,10 @@
           "km": "ចាប៉ី​ដង​វែង ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
-          "khmer-lunar-calendar-capture-2026-09-10"
+          "khmer-lunar-calendar-capture-2026-09-10",
+          "mcfa-intangible-cultural-heritage",
+          "unesco-ich-01165",
+          "unesco-ich-01165-announcement"
         ],
         "rule": {
           "id": "chapei_dang_veng_unesco",
@@ -1731,11 +1790,13 @@
         "id": "khmer_shadow_theatre_unesco",
         "kind": "observance",
         "names": {
-          "en": "Khmer Shadow Theatre inscribed on the Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
-          "km": "ល្ខោន​ស្រមោល​ស្បែក​ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
+          "en": "Khmer Shadow Theatre — UNESCO Proclamation · {anniversary}",
+          "km": "ល្ខោន​ស្រមោល​ស្បែក​ធំ ប្រកាស​ទទួល​ស្គាល់​ដោយ​អង្គការ​យូណេស្កូ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
-          "khmer-lunar-calendar-capture-2026-09-10"
+          "khmer-lunar-calendar-capture-2026-09-10",
+          "mcfa-intangible-cultural-heritage",
+          "unesco-ich-masterpieces"
         ],
         "rule": {
           "id": "khmer_shadow_theatre_unesco",
@@ -1866,7 +1927,9 @@
           "km": "គុន​ល្បុក្ក​តោ ត្រូវ​បាន​ចុះក្នុងបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
-          "khmer-lunar-calendar-capture-2026-09-10"
+          "khmer-lunar-calendar-capture-2026-09-10",
+          "mcfa-intangible-cultural-heritage",
+          "unesco-ich-01868"
         ],
         "rule": {
           "id": "kun_lbokator_unesco",
@@ -2302,11 +2365,13 @@
         "id": "royal_ballet_unesco",
         "kind": "observance",
         "names": {
-          "en": "Royal Ballet of Cambodia inscribed on the Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
-          "km": "របាំ​ព្រះ​រាជ​ទ្រព្យ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិ​កភណ្ឌ​វប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
+          "en": "Royal Ballet of Cambodia — UNESCO Proclamation · {anniversary}",
+          "km": "របាំ​ព្រះ​រាជ​ទ្រព្យ ប្រកាស​ទទួល​ស្គាល់​ដោយ​អង្គការ​យូណេស្កូ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
-          "khmer-lunar-calendar-capture-2026-09-10"
+          "khmer-lunar-calendar-capture-2026-09-10",
+          "mcfa-intangible-cultural-heritage",
+          "unesco-ich-masterpieces"
         ],
         "rule": {
           "id": "royal_ballet_unesco",
@@ -2433,7 +2498,10 @@
           "km": "ចាប៉ី​ដង​វែង ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្បធម៌អរូបីនៃមនុស្សជាតិ"
         },
         "sourceIds": [
-          "khmer-lunar-calendar-capture-2026-09-10"
+          "khmer-lunar-calendar-capture-2026-09-10",
+          "mcfa-intangible-cultural-heritage",
+          "unesco-ich-01165",
+          "unesco-ich-01165-announcement"
         ],
         "originalDate": "2016-11-30",
         "dates": [
@@ -2549,11 +2617,13 @@
         "id": "static_khmer_shadow_theatre_inscribed_on_the_representati",
         "kind": "historical",
         "names": {
-          "en": "Khmer Shadow Theatre inscribed on the Representative List of the Intangible Cultural Heritage of Humanity",
-          "km": "ល្ខោន​ស្រមោល​ស្បែក​ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ"
+          "en": "Khmer Shadow Theatre — UNESCO Proclamation",
+          "km": "ល្ខោន​ស្រមោល​ស្បែក​ធំ ប្រកាស​ទទួល​ស្គាល់​ដោយ​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
-          "khmer-lunar-calendar-capture-2026-09-10"
+          "khmer-lunar-calendar-capture-2026-09-10",
+          "mcfa-intangible-cultural-heritage",
+          "unesco-ich-masterpieces"
         ],
         "originalDate": "2005-11-25",
         "dates": [
@@ -2598,7 +2668,9 @@
           "km": "គុន​ល្បុក្ក​តោ ត្រូវ​បាន​ចុះក្នុងបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ"
         },
         "sourceIds": [
-          "khmer-lunar-calendar-capture-2026-09-10"
+          "khmer-lunar-calendar-capture-2026-09-10",
+          "mcfa-intangible-cultural-heritage",
+          "unesco-ich-01868"
         ],
         "originalDate": "2022-11-29",
         "dates": [
@@ -2639,11 +2711,13 @@
         "id": "static_royal_ballet_of_cambodia_inscribed_on_the_represen",
         "kind": "historical",
         "names": {
-          "en": "Royal Ballet of Cambodia inscribed on the Representative List of the Intangible Cultural Heritage of Humanity",
-          "km": "របាំ​ព្រះ​រាជ​ទ្រព្យ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិ​កភណ្ឌ​វប្បធម៌អរូបីនៃមនុស្សជាតិ"
+          "en": "Royal Ballet of Cambodia — UNESCO Proclamation",
+          "km": "របាំ​ព្រះ​រាជ​ទ្រព្យ ប្រកាស​ទទួល​ស្គាល់​ដោយ​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
-          "khmer-lunar-calendar-capture-2026-09-10"
+          "khmer-lunar-calendar-capture-2026-09-10",
+          "mcfa-intangible-cultural-heritage",
+          "unesco-ich-masterpieces"
         ],
         "originalDate": "2003-11-07",
         "dates": [
@@ -2693,6 +2767,22 @@
         "originalDate": "2009-07-31",
         "dates": [
           "2009-07-31"
+        ]
+      },
+      {
+        "id": "static_traditional_khmer_wedding_unesco",
+        "kind": "historical",
+        "names": {
+          "en": "Traditional Khmer wedding inscribed on the Representative List of the Intangible Cultural Heritage of Humanity",
+          "km": "អាពាហ៍ពិពាហ៍ខ្មែរត្រូវបានចុះក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ"
+        },
+        "sourceIds": [
+          "unesco-ich-02325",
+          "unesco-ich-02325-announcement"
+        ],
+        "originalDate": "2026-12-02",
+        "dates": [
+          "2026-12-02"
         ]
       },
       {
@@ -2762,6 +2852,29 @@
           "waxing": true,
           "monthPolicy": "ordinary_or_second_asadh"
         }
+      },
+      {
+        "id": "traditional_khmer_wedding_unesco",
+        "kind": "observance",
+        "names": {
+          "en": "Traditional Khmer wedding inscribed on the Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
+          "km": "អាពាហ៍ពិពាហ៍ខ្មែរត្រូវបានចុះក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
+        },
+        "sourceIds": [
+          "unesco-ich-02325",
+          "unesco-ich-02325-announcement"
+        ],
+        "rule": {
+          "id": "traditional_khmer_wedding_unesco",
+          "type": "solar",
+          "offset": 0,
+          "duration": 1,
+          "fromYear": 2027,
+          "throughYear": 2200,
+          "month": 12,
+          "day": 2
+        },
+        "anniversaryBase": 2026
       },
       {
         "id": "tug_of_war_unesco",
@@ -45477,6 +45590,103 @@
           "section": "Version",
           "id": "0.5.0",
           "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 28,
+      "at": "2026-12-02T23:07:03.388Z",
+      "note": "Add the Traditional Khmer wedding inscription and its anniversary, distinguish the Royal Ballet and Sbek Thom proclamations, and document Chapei Dang Veng and Kun Lbokator sources.",
+      "changes": [
+        {
+          "section": "Version",
+          "id": "0.5.1",
+          "action": "changed"
+        },
+        {
+          "section": "Source",
+          "id": "mcfa-intangible-cultural-heritage",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "unesco-ich-01165",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "unesco-ich-01165-announcement",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "unesco-ich-01868",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "unesco-ich-02325",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "unesco-ich-02325-announcement",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "unesco-ich-masterpieces",
+          "action": "added"
+        },
+        {
+          "section": "Event",
+          "id": "chapei_dang_veng_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "khmer_shadow_theatre_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "kun_lbokator_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "royal_ballet_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_chapei_dang_veng_inscribed_on_the_list_of_intangib",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_khmer_shadow_theatre_inscribed_on_the_representati",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_kun_lbokator_inscribed_on_the_representative_list_",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_royal_ballet_of_cambodia_inscribed_on_the_represen",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_traditional_khmer_wedding_unesco",
+          "action": "added"
+        },
+        {
+          "section": "Event",
+          "id": "traditional_khmer_wedding_unesco",
+          "action": "added"
         }
       ]
     }
