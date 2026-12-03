@@ -6,7 +6,7 @@ A developer web app for maintaining events, historical facts, translations, sour
 
 ## Status
 
-The canonical catalog (`data/workspace.json`) is on **Schema v3 / Data v0.5.1**, verified against **[Khmer Calendar Engine v0.6.0](https://github.com/RSG-KH/khmer-calendar-engine/releases/tag/v0.6.0)**:
+The canonical catalog (`data/workspace.json`) is on **Schema v3 / Data v0.5.2**, verified against **[Khmer Calendar Engine v0.6.0](https://github.com/RSG-KH/khmer-calendar-engine/releases/tag/v0.6.0)**:
 - **141 Curated Events**: 114 recurrence rules evaluated dynamically for any year (1800–2200), 27 static date-backed milestones, and 22 reviewed corrections.
 - **Event Knowledge Companion**: `data/knowledge.json` carries one curated bilingual entry per catalog event (141 entries), enforced in 1-to-1 lockstep with the catalog via `tests/knowledge.test.ts`. See [docs/data-format.md](docs/data-format.md#event-knowledge-companion).
 - **New Year Arrival Evidence (Schema v3)**: 19 evidenced Moha Sangkran arrival time records (1997, 2009, 2010–2026 unbroken) anchored by National Television of Cambodia (TVK) broadcasts and AKP government releases, with arrival estimates computed by the engine.

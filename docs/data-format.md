@@ -9,7 +9,7 @@ The manager owns the catalog schema. Recurrence configurations use the engine's 
 ```json
 {
   "schemaVersion": 3,
-  "dataVersion": "0.5.1",
+  "dataVersion": "0.5.2",
   "sources": [],
   "events": [],
   "eventCalendars": [],
@@ -95,7 +95,7 @@ An official holiday requires government sources, dates within its calendar year,
 {
   "provenance": {
     "note": "Knowledge checked and written by Gemini 3.8 Flash Extended and GPT5.6 Sol High on 2026-09-22.",
-    "catalogDataVersion": "0.5.1"
+    "catalogDataVersion": "0.5.2"
   },
   "entries": [
     {

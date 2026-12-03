@@ -2,6 +2,22 @@
 
 All notable changes to Khmer Calendar Manager and its canonical event data catalog are documented in this file.
 
+## 0.5.2 — 2026-12-03
+
+### Catalog & Knowledge
+
+- **Expanded UNESCO heritage & membership records (24 events, 12 new sources)**
+  - Added 12 primary UNESCO, MOWCAP, and member-state references covering Royal Ballet of Cambodia (`00060`), Sbek Thom (`00108`), Tugging rituals and games (`01080`), Lkhon Khol Wat Svay Andet (`01374`), Krama (`02115`), Angkor (`668`), Temple of Preah Vihear (`1224`), Sambor Prei Kuk (`1532`), Koh Ker (`1667`), Cambodian Memorial Sites (`1748`), Tuol Sleng Genocide Museum Archives (Memory of the World), and Cambodia’s 1951 UNESCO membership.
+  - Linked each source to both its recurring observance/national history entry and its fixed milestone entry in `data/workspace.json`.
+  - Updated bilingual Khmer and English “Learn More” summaries in `data/knowledge.json` across all 24 entries with verified dates, file/property IDs, decision numbers, World Heritage criteria, and official Cambodian MCFA/UNESCO Khmer terminology.
+- Exported **Data v0.5.2** from **Workspace Revision 29** as `data/exports/khmer-calendar-data-0.5.2.json`.
+
+### Verification
+
+- Verified `data/workspace.json`, `data/knowledge.json`, and the `0.5.2` export bundle with `npm test`, `npm run build`, and browser/Pages checks.
+
+---
+
 ## 0.5.1 — 2026-12-03
 
 ### Engine & Dependencies
