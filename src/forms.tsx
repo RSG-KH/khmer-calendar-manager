@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement, useId, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import { dateRange } from './imports.ts';
-import { CHINESE_FESTIVAL_IDS, holidayStatus, type Catalog, type CatalogRule, type Event, type Holiday, type Override, type Source } from './model.ts';
+import { CHINESE_FESTIVAL_IDS, holidayDisplayNote, holidayStatus, type Catalog, type CatalogRule, type Event, type Holiday, type Override, type PublicHolidayNote, type Source } from './model.ts';
+import { resolveDisplayNames } from './preview.ts';
 import { SourceControl, type SaveSource } from './SourceControl.tsx';
 
 export function Field({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
@@ -127,7 +128,7 @@ export function EventForm({ item, data, save, attempt, cancel, saveSource, remov
   </form>;
 }
 
-export function HolidayForm({ item, data, selectedYear, save, attempt, cancel, saveSource, remove }: Actions & { item?: Holiday; data: Catalog; selectedYear: number; saveSource: SaveSource; save: (item: Holiday, coverage: 'partial' | 'complete') => void }) {
+export function HolidayForm({ item, data, selectedYear, save, attempt, cancel, saveSource, remove }: Actions & { item?: Holiday; data: Catalog; selectedYear: number; saveSource: SaveSource; save: (item: Holiday, coverage: 'partial' | 'complete', sharedNote?: PublicHolidayNote) => void }) {
   const current = data.holidayCalendars.find(c => c.year === selectedYear);
   const initialStatus = item ? holidayStatus(item) : 'draft';
   const [status, setStatus] = useState(initialStatus);
@@ -137,21 +138,40 @@ export function HolidayForm({ item, data, selectedYear, save, attempt, cancel, s
   const [customKm, setCustomKm] = useState(item?.names?.km ?? '');
   const [sourceIds, setSourceIds] = useState(item ? (item.sourceIds ?? current?.sourceIds ?? []) : []);
   const linkedEvent = eventId ? data.events.find(e => e.id === eventId) : undefined;
-  const inheritedNote = item?.noteId ? data.holidayNotes?.[item.noteId] : undefined;
-  const initialNoteText = item?.note ?? inheritedNote ?? '';
+  const inheritedNote = item?.noteId && data.holidayNotes && Object.hasOwn(data.holidayNotes, item.noteId) ? data.holidayNotes[item.noteId] : undefined;
+  const publicNotes = Object.entries(data.holidayNotes ?? {}).filter((entry): entry is [string, PublicHolidayNote] => typeof entry[1] === 'object');
+  const [noteChoice, setNoteChoice] = useState(item && holidayDisplayNote(item, data) ? item.noteId! : '');
+  const selectedNote = publicNotes.find(([id]) => id === noteChoice)?.[1];
+  const linkedRows = selectedNote ? data.holidayCalendars.flatMap(c => c.holidays).filter(h => h.noteId === noteChoice).length : 0;
+  const initialNoteText = item?.note ?? (typeof inheritedNote === 'string' ? inheritedNote : '');
   return <form className="editor" onSubmit={submit(f => {
     const enteredNote = text(f, 'note');
-    const keepNoteId = item?.noteId && enteredNote === (inheritedNote ?? '');
+    let noteId = item?.noteId && typeof inheritedNote === 'string' && enteredNote === inheritedNote ? item.noteId : undefined;
+    let sharedNote: PublicHolidayNote | undefined;
+    if (noteChoice) {
+      noteId = noteChoice === ':new' ? text(f, 'newNoteId') : noteChoice;
+      if (noteChoice === ':new' && Object.hasOwn(data.holidayNotes ?? {}, noteId)) throw new Error('This note ID already exists. Select the existing shared note or use another ID.');
+      const publicText = (name: string, previous?: string) => {
+        const value = String(f.get(name) ?? '');
+        return previous !== undefined && value === previous.replace(/\r\n?/g, '\n') ? previous : value.trim();
+      };
+      const en = publicText('noteEn', selectedNote?.en), km = publicText('noteKm', selectedNote?.km);
+      const questionEn = publicText('questionEn', selectedNote?.question?.en), questionKm = publicText('questionKm', selectedNote?.question?.km);
+      if (Boolean(questionEn) !== Boolean(questionKm)) throw new Error('Enter the Ask AI question in both languages, or leave both fields empty.');
+      sharedNote = { en, km, ...(questionEn ? { question: { en: questionEn, km: questionKm } } : {}) };
+    }
     const holiday: Holiday = {
       id: text(f, 'id'),
-      ...(!inheritNames || !eventId ? { names: { en: text(f, 'en'), km: text(f, 'km') } } : {}),
+      ...(data.schemaVersion < 4 || !inheritNames || !eventId
+        ? { names: inheritNames && linkedEvent ? { en: linkedEvent.names.en, km: linkedEvent.names.km } : { en: text(f, 'en'), km: text(f, 'km') } }
+        : {}),
       dates: parseDates(text(f, 'dates')),
       status,
       sourceIds: f.getAll('sourceIds').map(String),
       ...optional('eventId', eventId),
-      ...(keepNoteId ? { noteId: item.noteId } : optional('note', enteredNote)),
+      ...(noteId ? { noteId } : optional('note', enteredNote)),
     };
-    save(holiday, text(f, 'coverage') as 'partial' | 'complete');
+    save(holiday, text(f, 'coverage') as 'partial' | 'complete', sharedNote);
   }, attempt)}>
     <div className="section-heading"><h2>{item ? 'Edit holiday' : 'Add holiday'} · {selectedYear}</h2></div>
     {eventId && <label className="checkbox"><input type="checkbox" checked={inheritNames} onChange={e => {
@@ -170,16 +190,39 @@ export function HolidayForm({ item, data, selectedYear, save, attempt, cancel, s
     {!item && <Field label="Holiday ID" help="A stable ID for future updates."><input name="id" required placeholder="stable-holiday-id" /></Field>}
     <Field label="Status"><select value={status} onChange={e => setStatus(e.target.value as NonNullable<Holiday['status']>)}><option value="draft">Awaiting review</option><option value="active">Designated holiday</option><option value="cancelled">Cancelled by publication</option></select></Field>
     {status !== 'draft' && <Field label="Government sources"><SourceControl data={data} saveSource={saveSource} government multiple value={sourceIds} onValueChange={setSourceIds} /></Field>}
-    <details className="disclosure" open={status === 'cancelled' ? true : undefined}><summary>Sources & other details</summary>
+    <details className="disclosure" open={status === 'cancelled' || !!noteChoice ? true : undefined}><summary>Sources & other details</summary>
       {item && <Field label="Holiday ID"><input name="id" readOnly defaultValue={item.id} /></Field>}
       {status === 'draft' && <Field label="Government sources"><SourceControl data={data} saveSource={saveSource} government multiple value={sourceIds} required={false} onValueChange={setSourceIds} /></Field>}
       <div className="form-grid"><Field label="Yearly coverage"><select name="coverage" defaultValue={current?.coverage ?? 'partial'}><option value="partial">Partial list / amendment</option><option value="complete">Complete yearly list</option></select></Field><Field label="Linked event (optional)"><select name="eventId" value={eventId} onChange={e => {
         const nextEventId = e.target.value;
+        if (!nextEventId) {
+          if (linkedEvent) {
+            const sourceNames = inheritNames ? linkedEvent.names : { en: customEn, km: customKm };
+            const resolved = resolveDisplayNames(sourceNames, linkedEvent.anniversaryBase, selectedYear);
+            setCustomEn(resolved.en);
+            setCustomKm(resolved.km);
+          }
+          setInheritNames(false);
+        } else if (!item && !customEn && !customKm) {
+          setInheritNames(true);
+        }
         setEventId(nextEventId);
-        if (!nextEventId) setInheritNames(false);
-        else if (!item && !customEn && !customKm) setInheritNames(true);
       }}><option value="">Independent holiday record</option>{data.events.map(e => <option value={e.id} key={e.id}>{e.names.en || e.names.km}</option>)}</select></Field></div>
-      <Field label="Amendment / cancellation note"><textarea name="note" rows={2} required={status === 'cancelled'} defaultValue={initialNoteText} /></Field>
+      {data.schemaVersion >= 4 && <Field label="Holiday note"><select value={noteChoice} onChange={e => setNoteChoice(e.target.value)}>
+        <option value="">Editorial note</option>
+        {publicNotes.map(([id]) => <option key={id} value={id}>{id}</option>)}
+        <option value=":new">Create a shared bilingual note</option>
+      </select></Field>}
+      {noteChoice ? <div key={noteChoice}>
+        {noteChoice === ':new' ? <Field label="Shared note ID"><input name="newNoteId" required /></Field>
+          : <p className="muted">This note is linked to {linkedRows} holiday {linkedRows === 1 ? 'row' : 'rows'}. Edits apply to every linked row.</p>}
+        <div className="form-grid">
+          <Field label="English public note"><textarea name="noteEn" lang="en" rows={4} maxLength={5000} required defaultValue={selectedNote?.en} /></Field>
+          <Field label="Khmer public note"><textarea name="noteKm" lang="km" rows={4} maxLength={5000} required defaultValue={selectedNote?.km} /></Field>
+          <Field label="English Ask AI question (optional)"><textarea name="questionEn" lang="en" rows={2} maxLength={500} defaultValue={selectedNote?.question?.en} /></Field>
+          <Field label="Khmer Ask AI question (optional)"><textarea name="questionKm" lang="km" rows={2} maxLength={500} defaultValue={selectedNote?.question?.km} /></Field>
+        </div>
+      </div> : <Field label="Amendment / cancellation note"><textarea name="note" rows={2} required={status === 'cancelled'} defaultValue={initialNoteText} /></Field>}
     </details>
     <FormActions edit={!!item} cancel={cancel} remove={remove} />
   </form>;

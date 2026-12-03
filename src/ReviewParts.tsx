@@ -25,9 +25,11 @@ export function ChangeList({ before, after, list }: { before: Catalog; after: Ca
   const inheritingCount = (eventId: string) =>
     after.holidayCalendars.flatMap(c => c.holidays).filter(h => h.eventId === eventId && h.names === undefined).length;
   return <div className="change-list">{list.slice(0, limit).map(c => {
-    const affected = c.section === 'Event' && c.action === 'changed' ? inheritingCount(c.id) : 0;
+    const affected = c.section === 'Holiday note'
+      ? after.holidayCalendars.flatMap(calendar => calendar.holidays).filter(h => h.noteId === c.id).length
+      : c.section === 'Event' && c.action === 'changed' ? inheritingCount(c.id) : 0;
     return <details key={`${c.section}/${c.id}`}>
-      <summary><span className={`badge ${c.action}`}>{c.action}</span><span>{c.section}</span><strong>{c.id}</strong>{affected > 0 && <span> · affects {affected} official holiday rows</span>}</summary>
+      <summary><span className={`badge ${c.action}`}>{c.action}</span><span>{c.section}</span><strong>{c.id}</strong>{affected > 0 && <span> · affects {affected} {c.section === 'Holiday note' ? 'linked' : 'official'} holiday {affected === 1 ? 'row' : 'rows'}</span>}</summary>
       <div className="diff"><div><h4>Before</h4><pre>{JSON.stringify(record(before, c) ?? null, null, 2)}</pre></div><div><h4>After</h4><pre>{JSON.stringify(record(after, c) ?? null, null, 2)}</pre></div></div>
     </details>;
   })}{list.length > limit && <button onClick={() => setLimit(limit + 100)}>Show more changes ({list.length - limit} remaining)</button>}</div>;

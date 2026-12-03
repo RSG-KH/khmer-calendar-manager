@@ -18,11 +18,14 @@ async function importDraft(page, data) {
   await navigate(page, 'Review & save');
   await page.getByLabel('Change note', { exact: true }).fill('Synthetic Pages verification');
 }
-async function downloadJson(page, name) {
+async function downloadBytes(page, name) {
   if (['Download manifest', 'Download data JSON'].includes(name)) await navigate(page, 'Export');
   else { await navigate(page, 'Review & save'); await openSection(page, 'Workspace backups'); }
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name, exact: true }).click()]);
-  return JSON.parse(await readFile(await file.path(), 'utf8'));
+  return readFile(await file.path());
+}
+async function downloadJson(page, name) {
+  return JSON.parse((await downloadBytes(page, name)).toString('utf8'));
 }
 async function chooseBackup(page, data) {
   await navigate(page, 'Review & save');
@@ -114,6 +117,43 @@ test('Pages preserves browser saves, concurrent edits, backup history and immuta
     await restored.screenshot({ path: 'build/verification/pages-workspace-mobile.png', fullPage: true });
     assert.deepEqual(errors, []);
     await fresh.close();
+  } finally { await browser.close(); await app.close(); }
+});
+
+test('Pages restores a frozen 0.5.2 backup and re-exports its original catalog and manifest', { timeout: 30000 }, async () => {
+  const release = await readFile(new URL('../data/exports/khmer-calendar-data-0.5.2.json', import.meta.url));
+  const manifest = {
+    schemaVersion: 3, dataVersion: '0.5.2', engineVersion: '0.6.0', file: 'khmer-calendar-data-0.5.2.json',
+    sha256: '7fd450efe148be7a9ba9535638b82f1eb99ca3aa6d3e1f0e1a1d1f0aeb35b32d', bytes: 231415,
+  };
+  const backup = {
+    format: 'khmer-calendar-manager', schemaVersion: 1, exports: [manifest],
+    workspace: {
+      revision: 1, data: JSON.parse(release.toString('utf8')),
+      history: [{ revision: 1, at: '2026-12-03T00:00:00.000Z', note: 'Saved the 0.5.2 catalog', changes: [] }],
+    },
+  };
+  const app = await servePages();
+  const browser = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN, headless: true } : { channel: 'chrome', headless: true });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(10000);
+    await page.goto(app.url);
+    await page.getByText('Saved · revision 0', { exact: true }).waitFor();
+    await chooseBackup(page, backup);
+    await page.getByRole('checkbox', { name: /I reviewed this backup/ }).check();
+    await page.getByRole('button', { name: 'Restore workspace', exact: true }).click();
+    await page.getByText('Saved · revision 1', { exact: true }).waitFor();
+    await page.reload();
+    await page.getByText('Saved · revision 1', { exact: true }).waitFor();
+    const restored = await downloadJson(page, 'Download workspace');
+    assert.equal(restored.workspace.data.schemaVersion, 3);
+    assert.deepEqual(restored, backup);
+
+    await navigate(page, 'Export');
+    await page.getByRole('button', { name: 'Prepare export', exact: true }).click();
+    assert.deepEqual(await downloadJson(page, 'Download manifest'), manifest);
+    assert.deepEqual(await downloadBytes(page, 'Download data JSON'), release);
   } finally { await browser.close(); await app.close(); }
 });
 

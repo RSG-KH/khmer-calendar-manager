@@ -27,7 +27,7 @@ export function App() {
   const [note, setNote] = useState(''), [bundle, setBundle] = useState<any>(null);
   const diff = useMemo(() => snapshot ? changes(snapshot.workspace.data, draft) : [], [snapshot, draft]);
   const dirty = diff.length > 0, issues = publicationIssues(draft);
-  const pendingYears = draft.holidayCalendars.filter(c => c.holidays.some(h => h.status === 'draft'));
+  const pendingYears = draft.holidayCalendars.filter(c => c.holidays.some(h => holidayStatus(h) === 'draft'));
   function attempt(fn: () => void) { try { setMessage(null); fn(); } catch (error) { setMessage({ text: error instanceof Error ? error.message : String(error), error: true }); } }
   async function perform(fn: () => Promise<void>) { setBusy(true); try { await fn(); } catch (error) { setMessage({ text: error instanceof Error ? error.message : String(error), error: true }); } finally { setBusy(false); } }
   async function load() { await perform(async () => {
@@ -83,9 +83,16 @@ export function App() {
         </section>}
       </>}
       {editing && <EditorDialog title={`${editing.id ? 'Edit' : 'Add'} ${editing.kind}`} error={message?.error ? message.text : undefined} close={() => setEditing(null)}>
-        {editing.kind === 'holiday' ? <HolidayForm key={`holiday/${editing.id ?? 'new'}`} item={holiday} data={draft} selectedYear={selectedYear} saveSource={saveSource} attempt={attempt} cancel={() => setEditing(null)} remove={holiday ? () => attempt(() => { update(d => { d.holidayCalendars.find(c => c.year === selectedYear)!.holidays = calendar!.holidays.filter(h => h.id !== holiday.id); }, `Removed ${holidayNames(holiday, draft).en || holiday.id}`); setEditing(null); }) : undefined} save={(item, coverage) => {
+        {editing.kind === 'holiday' ? <HolidayForm key={`holiday/${editing.id ?? 'new'}`} item={holiday} data={draft} selectedYear={selectedYear} saveSource={saveSource} attempt={attempt} cancel={() => setEditing(null)} remove={holiday ? () => attempt(() => { update(d => { d.holidayCalendars.find(c => c.year === selectedYear)!.holidays = calendar!.holidays.filter(h => h.id !== holiday.id); }, `Removed ${holidayNames(holiday, draft).en || holiday.id}`); setEditing(null); }) : undefined} save={(item, coverage, sharedNote) => {
           if (!editing.id && calendar?.holidays.some(h => h.id === item.id)) throw new Error(`Holiday “${item.id}” already exists.`);
-          update(d => { const existing = d.holidayCalendars.find(c => c.year === selectedYear); const c = existing ?? { year: selectedYear, coverage, sourceIds: holidayStatus(item) === 'draft' ? [] : [...(item.sourceIds ?? [])], holidays: [] }; c.holidays = [...c.holidays.filter(h => h.id !== item.id), item]; c.coverage = coverage; d.holidayCalendars = [...d.holidayCalendars.filter(c => c.year !== selectedYear), c]; }, `Updated ${selectedYear} holiday ${item.id}`); setEditing(null);
+          update(d => {
+            if (item.noteId && sharedNote) d.holidayNotes = { ...d.holidayNotes, [item.noteId]: sharedNote };
+            const existing = d.holidayCalendars.find(c => c.year === selectedYear);
+            const c = existing ?? { year: selectedYear, coverage, sourceIds: holidayStatus(item) === 'draft' || coverage === 'partial' ? [] : [...(item.sourceIds ?? [])], holidays: [] };
+            c.holidays = [...c.holidays.filter(h => h.id !== item.id), item];
+            c.coverage = coverage;
+            d.holidayCalendars = [...d.holidayCalendars.filter(c => c.year !== selectedYear), c];
+          }, `Updated ${selectedYear} holiday ${item.id}`); setEditing(null);
         }} /> : <EventForm key={`event/${editing.id ?? 'new'}`} item={event} data={draft} saveSource={saveSource} attempt={attempt} cancel={() => setEditing(null)} remove={event ? () => attempt(() => { update(d => { d.events = d.events.filter(e => e.id !== event.id); }, `Removed event ${event.id}`); setEditing(null); }) : undefined} save={item => {
           if (!editing.id && draft.events.some(e => e.id === item.id)) throw new Error(`Event “${item.id}” already exists.`);
           update(d => { d.events = [...d.events.filter(e => e.id !== item.id), item]; }, `Updated event ${item.id}`); setEditing(null);

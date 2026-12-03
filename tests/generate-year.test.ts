@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { confirmYear, generateYear } from '../src/generate-year.ts';
-import { emptyCatalog, holidayStatus, publicationIssues, validateCatalog } from '../src/model.ts';
+import { emptyCatalog, holidaySourceIds, holidayStatus, publicationIssues, validateCatalog } from '../src/model.ts';
 import { preview } from '../src/preview.ts';
 import { exportContent, validateWorkspace } from '../src/workspace.ts';
-import { source } from './fixtures.ts';
+import { catalog, source } from './fixtures.ts';
 
 test('2026 draft matches published LRC dates but remains unconfirmed', () => {
   // Independent yearly anchor: https://lrc.gov.kh/en/annual-holiday-calendar-2026/
@@ -34,6 +34,19 @@ test('new years recalculate moving holidays and drafts survive save validation',
   assert.deepEqual(validateWorkspace({ revision: 0, history: [], data: b }).data, b);
   assert.throws(() => generateYear(emptyCatalog(), 2025), /2026 onward/);
   assert.throws(() => generateYear(emptyCatalog(), 2201), /2200/);
+});
+
+test('a cancelled occurrence leaves a linked annual template empty', () => {
+  const data = catalog(), eventId = data.events[0].id;
+  data.holidayCalendars.push({
+    year: 2026, coverage: 'complete', sourceIds: [source.id],
+    holidays: [{ id: '2026_lent', eventId, dates: ['2026-07-30'] }],
+  });
+  data.overrides.push({ eventId, year: 2027, dates: [], sourceId: source.id, reason: 'Synthetic cancellation' });
+  validateCatalog(data);
+  assert.deepEqual(preview(data, 2027).rows, []);
+  const generated = generateYear(data, 2027).holidayCalendars.find(c => c.year === 2027)!;
+  assert.deepEqual(generated.holidays, []);
 });
 
 test('review retains developer corrections, additions and removals; only government evidence can confirm', () => {
@@ -69,11 +82,12 @@ test('confirming drafts preserves previously reviewed and cancelled records', ()
   c.holidays[1].status = 'active'; c.holidays[1].sourceIds = [source.id];
   const reviewed = confirmYear(data, 2027, 'test-amendment', 'partial').holidayCalendars[0];
   assert.equal(reviewed.holidays[0].status, 'cancelled');
-  assert.deepEqual(reviewed.holidays[0].sourceIds, [source.id]);
+  assert.deepEqual(holidaySourceIds(reviewed.holidays[0], reviewed), [source.id]);
   assert.equal(reviewed.holidays[1].status, undefined);
-  assert.deepEqual(reviewed.holidays[1].sourceIds, [source.id]);
+  assert.deepEqual(holidaySourceIds(reviewed.holidays[1], reviewed), [source.id]);
+  assert.deepEqual(holidaySourceIds(reviewed.holidays[2], reviewed), ['test-amendment']);
   assert.equal(reviewed.coverage, 'partial');
-  assert.deepEqual(reviewed.sourceIds, ['test-amendment', source.id]);
+  assert.deepEqual(reviewed.sourceIds, [source.id]);
 });
 
 test('generating 2028 from the v4 catalog links per-day holidays and keeps Pchum noteId and inherited names', async () => {
@@ -85,4 +99,47 @@ test('generating 2028 from the v4 catalog links per-day holidays and keeps Pchum
   assert.ok(y2028.holidays.some(h => h.id === '2028_khmer_new_year_2_1' && h.eventId === 'khmer_new_year_2'));
   assert.ok(y2028.holidays.some(h => h.id === '2028_khmer_new_year_2_2' && h.eventId === 'khmer_new_year_2'));
   assert.deepEqual(y2028.holidays.filter(h => h.noteId === 'pchum').map(h => h.eventId).sort(), ['ben_14', 'pchum_ben_festival', 'post_pchum_ben_festival']);
+});
+
+test('confirmYear retains inherited draft sources, generateYear skips static baseline links and supports restored v3 workspaces', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { emptyCatalog: baseCatalog, normalize: norm } = await import('../src/model.ts');
+  // 1. Draft inheriting source A retains A when confirmed with B
+  const inheritDraft = generateYear(baseCatalog(), 2027);
+  inheritDraft.sources.push(source, { ...source, id: 'source-b' });
+  const c = inheritDraft.holidayCalendars[0];
+  c.sourceIds = [source.id];
+  c.holidays[0].status = 'active';
+  delete c.holidays[0].sourceIds;
+  delete c.holidays[1].sourceIds; // draft inheriting source.id
+  const confirmed = confirmYear(inheritDraft, 2027, 'source-b', 'complete').holidayCalendars[0];
+  assert.deepEqual(confirmed.holidays[0].sourceIds, [source.id]);
+  assert.equal(confirmed.holidays[1].sourceIds, undefined); // [source.id, 'source-b'] matches parent [source.id, 'source-b']
+
+  // 2. Date-backed baseline holiday skips gracefully without breaking recurring event links
+  const ws = validateWorkspace(JSON.parse(await readFile(new URL('../data/workspace.json', import.meta.url), 'utf8')));
+  const withStatic = structuredClone(ws.data);
+  withStatic.holidayCalendars.find(x => x.year === 2027)!.holidays.push({
+    id: '2027_static_test', eventId: 'static_constitution_day', dates: ['2027-09-24'], status: 'active',
+  });
+  const gen2028 = generateYear(withStatic, 2028).holidayCalendars.find(x => x.year === 2028)!;
+  assert.equal(gen2028.holidays.length, 23);
+  assert.ok(gen2028.holidays.every(h => Boolean(h.eventId)));
+
+  // 3. Restored v3 workspace generates linked drafts with explicit names
+  const raw052 = JSON.parse(await readFile(new URL('../data/exports/khmer-calendar-data-0.5.2.json', import.meta.url), 'utf8'));
+  const v3Gen = generateYear(raw052, 2028);
+  assert.equal(v3Gen.schemaVersion, 3);
+  const v3_2028 = v3Gen.holidayCalendars.find(x => x.year === 2028)!;
+  assert.ok(v3_2028.holidays.every(h => Boolean(h.names?.en && h.names?.km)));
+  assert.doesNotThrow(() => norm(validateCatalog(v3Gen)));
+
+  // 4. Generator applies source-backed event overrides on draft dates (matching preview)
+  const withOverride = structuredClone(ws.data);
+  withOverride.overrides.push({
+    eventId: 'new_year_day', year: 2028, dates: ['2028-01-02'],
+    sourceId: 'subdecree-198-ankr-bk-2027', reason: 'Synthetic New Year override',
+  });
+  const override2028 = generateYear(withOverride, 2028).holidayCalendars.find(x => x.year === 2028)!;
+  assert.deepEqual(override2028.holidays.find(h => h.eventId === 'new_year_day')!.dates, ['2028-01-02']);
 });

@@ -74,17 +74,22 @@ export function planImport(base: Catalog, content: string, format: 'json' | 'csv
     next = structuredClone(base);
     next.sources = [...next.sources.filter(s => s.id !== source.id), source];
     const previous = next.holidayCalendars.find(c => c.year === incoming.year);
-    const previousParentSources = previous ? [...previous.sourceIds] : [];
-    const preserved = (previous?.holidays ?? []).filter(h => !entries.some(e => e.id === h.id)).map(h => (
-      h.sourceIds === undefined && (h.status ?? 'active') !== 'draft' && previousParentSources.length
-        ? { ...h, sourceIds: [...previousParentSources] }
-        : h
-    ));
-    const holidays = incoming.coverage === 'complete' ? entries : [...preserved, ...entries];
-    next.holidayCalendars = [...next.holidayCalendars.filter(c => c.year !== incoming.year), {
-      year: incoming.year, coverage: incoming.coverage === 'complete' || previous?.coverage === 'complete' ? 'complete' : 'partial',
-      sourceIds: [...new Set([...(previous?.sourceIds ?? []), source.id])].sort(), holidays,
-    }];
+    if (incoming.coverage === 'complete') {
+      next.holidayCalendars = [...next.holidayCalendars.filter(c => c.year !== incoming.year), {
+        year: incoming.year,
+        coverage: 'complete',
+        sourceIds: [source.id],
+        holidays: entries,
+      }];
+    } else {
+      const preserved = (previous?.holidays ?? []).filter(h => !entries.some(e => e.id === h.id));
+      next.holidayCalendars = [...next.holidayCalendars.filter(c => c.year !== incoming.year), {
+        year: incoming.year,
+        coverage: previous?.coverage ?? 'partial',
+        sourceIds: previous ? [...previous.sourceIds] : [],
+        holidays: [...preserved, ...entries],
+      }];
+    }
     description = `${incoming.year} · ${incoming.coverage === 'complete' ? 'complete replacement of the yearly list' : 'partial update; unlisted holidays are preserved'}`;
   } else {
     const validated = validateCatalog(incoming);

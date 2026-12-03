@@ -2,7 +2,44 @@
 
 All notable changes to Khmer Calendar Manager and its canonical event data catalog are documented in this file.
 
-## 0.6.0 — 2026-12-03
+## 0.6.1 — Verified locally 2026-12-04
+
+Manager v0.6.1 uses Khmer Calendar Engine v0.6.0. The Schema v4 catalog is the canonical export of workspace revision **40**. It stores a bilingual leave note shared by nine 2020 dates. The format v2 knowledge companion contains 142 event summaries and one bilingual offline article shared by the five August 2020 compensatory holidays.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Catalog](data/exports/khmer-calendar-data-0.6.1.json) | 135,353 | `60fb4e956dc5d574daae4271205b355de523607e12a27b22224c726efee550ee` |
+| [Knowledge companion](data/knowledge.json) | 117,044 | `afbc4963bd80c112217e46006c89d41fa260114e495aab376345712ffe60aa2e` |
+
+### Content & Historical Decree Corrections
+
+- **Official Holiday Amendments (11 holiday-status changes, holiday-row level provenance):**
+  - Added signed stand-alone sub-decrees as `government` sources with `reference` and `referenceKm`: **No. 19 ANKr.BK** (14 Feb 2018), **No. 101 ANKr.BK** (15 Jul 2020, citing No. 50 ANKr.BK of 8 Apr 2020), and **No. 01 ANKr.BK** (01 Jan 2024, signed by PM Hun Manet).
+  - **2018:** Added `2018-05-20` National Day of Remembrance (`2018_national_day_of_remembrance`).
+  - **2020:** Marked `2020-04-13..16` Khmer New Year leave rows as `status: "cancelled"` (keeping April 13 `20:48` Official time and all 4 calculated cultural observances intact, citing both No. 112 and No. 101) and added five independent compensatory holiday rows on `2020-08-17..21` (`Khmer New Year Compensatory Holiday` / `ថ្ងៃ​ឈប់​សម្រាក​សង សម្រាប់​ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ`, unlinked so Moha Sangkran clocks never attach to August dates).
+  - Moved the maintainer's approved bilingual paragraph into `holidayNotes.khmer_new_year_leave_2020`. The four cancelled April leave rows and five independent August holidays reference it through `noteId`. For clients, the paragraph supplies the source display on all nine dates. Each April observance keeps its cultural Learn More summary and ordinary Ask AI query. The five August holidays have their own titles and use the note's question about the April postponement and August compensatory leave.
+  - **2024:** Added `2024-12-29` Peace Day in Cambodia (`2024_peace_day_cambodia`), and corrected `subdecree-230-ankr-bk-2024`'s signed date from `18 August 2023` to **`07 August 2023`** against the signed scan (`2024-02.jpg`).
+  - The catalog contains 290 holiday records, including 286 active records on 281 distinct dates and four cancelled records.
+- **2025/2026 Unpinning, UNESCO Consistency & Khmer Text Fixes:**
+  - Removed explicit `names` pins on `2025_khmer_new_year_2`, `2026_khmer_new_year_2` (eliminating `វារ:` colon typo and hyphen mismatch), and `2025/2026_king_coronation_day` by adopting the signed decree wording (`របស់ `) directly on `king_coronation_day` without stray zero-width spaces.
+  - Standardized all `khmer_new_year_1..3` titles on en-dash (`–`), fixed `ទិវា​ចូល​ឆ្នាំ​សកល` spelling on `new_year_day`, aligned `static_m_13...` spacing, specified UNESCO's Urgent Safeguarding List (`ដែល​ត្រូវការ​ការពារ​ជាបន្ទាន់`) in Chapei Dang Veng & Lkhon Khol Wat Svay Andet Khmer titles, and updated all 12 UNESCO Intangible Cultural Heritage + 2 Tuol Sleng Memory of the World events so every UNESCO entry includes `"UNESCO"` (EN), `"របស់​អង្គការ​យូណេស្កូ"` (KM), and clean spacing before `ត្រូវ​បាន` (including fixing `static_tug_of_war...` and `traditional_khmer_wedding_unesco`).
+- **World Day Against Child Labour & July 11 Population Day Split (`142` 1:1 entries):**
+  - Updated Child Labour milestone to `2002-06-12` (`originalDate: "2002-06-12"`), dropped `"Happy"`, started the annual observance in `2003` with a plain unnumbered title (avoiding elapsed `24th` vs Cambodia's inclusive `25th` conflict), set `ilo-world-day-against-child-labour-2002` `publishedOn` to `"2002-06-05"`, and distinguished the June 11 Geneva launch from the June 12 first worldwide observance in `knowledge.json`.
+  - Split July 11 into **`world_population_day`** (`1990–2025`, per UN 1990 first observance) and **`national_population_day`** (`2026+`, **`ទិវា​ជាតិ​ប្រជាជន និង​ទិវា​ប្រជាជន​ពិភព​លោក`**, removing `1989` and doubled `\u200B\u200B`), split the primary evidence cleanly between `akp-national-population-day-2026` (`2026-05-22` designation dispatch) and `cambodia-national-population-day-2026` (`2026-07-11` MPWT combined title announcement) without an unarchived sub-decree date, and added matching entries in `data/knowledge.json`.
+  - Removed the publication date from the UN World Population Day background webpage citation. December 21, 1990 was the adoption date of General Assembly resolution 45/216. [UN Yearbook](https://digitallibrary.un.org/record/422572/files/626080-EN.pdf#page=552)
+  - Updated `khmer_new_year_2` and `khmer_new_year_3` Learn More summaries to describe middle and final festival days across both 3-day and 4-day celebrations, and surfaced cancelled-holiday audit notes even when filtered to a single status in `CalendarWorkspace`.
+- **Apostrophe Standardization (`'` / ASCII U+0027) & Manager Fixes:**
+  - Replaced all curly single quotes (`’` / `U+2019`) with ASCII straight apostrophes (`'`) across `data/workspace.json` (`sources`, `overrides`), all `16` affected UNESCO summaries in `data/knowledge.json`, `src/generate-year.ts`, and `tools/seed-arrivals.ts`.
+  - Enforced LF (`eol=lf`) in `.gitattributes` across `data/**/*.json` so checked-out exports match `buildExport()` byte-for-byte on Windows.
+  - Partial imports and year confirmation preserve annual citations and apply amendment sources to the affected rows. Editors can approve a single holiday in a generated year or legacy v3 catalog. Adding or editing a reference during year confirmation preserves the selected coverage.
+  - Preview and year generation apply date overrides consistently. A linked template whose occurrences are all cancelled generates an empty holiday list. The Sangkran clock and its supporting references appear on the arrival date, including when an override supplies several occurrences.
+  - The Events filter and Edit event action open definitions linked to official holiday rows. Unlinking a holiday preserves its displayed title in both languages and expands any anniversary for the selected year.
+  - Browser restore preserves the catalog schema, workspace revision and export history for Schema v2–v4 backups. Restoring a `0.5.2` backup reproduces its original manifest and exact catalog bytes. Full-catalog import converts recognized numbered Khmer decree references to `referenceKm`.
+  - Validation requires arrival clocks to be strings and shared holiday notes to name existing dictionary entries.
+
+---
+
+## 0.6.0 — Schema v4 checkpoint verified 2026-12-03
 
 ### Schema v4 & Knowledge v2
 
@@ -22,7 +59,7 @@ All notable changes to Khmer Calendar Manager and its canonical event data catal
 ### Catalog & Knowledge
 
 - **Expanded UNESCO heritage & membership records (24 events, 12 new sources)**
-  - Added 12 primary UNESCO, MOWCAP, and member-state references covering Royal Ballet of Cambodia (`00060`), Sbek Thom (`00108`), Tugging rituals and games (`01080`), Lkhon Khol Wat Svay Andet (`01374`), Krama (`02115`), Angkor (`668`), Temple of Preah Vihear (`1224`), Sambor Prei Kuk (`1532`), Koh Ker (`1667`), Cambodian Memorial Sites (`1748`), Tuol Sleng Genocide Museum Archives (Memory of the World), and Cambodia’s 1951 UNESCO membership.
+  - Added 12 primary UNESCO, MOWCAP, and member-state references covering Royal Ballet of Cambodia (`00060`), Sbek Thom (`00108`), Tugging rituals and games (`01080`), Lkhon Khol Wat Svay Andet (`01374`), Krama (`02115`), Angkor (`668`), Temple of Preah Vihear (`1224`), Sambor Prei Kuk (`1532`), Koh Ker (`1667`), Cambodian Memorial Sites (`1748`), Tuol Sleng Genocide Museum Archives (Memory of the World), and Cambodia's 1951 UNESCO membership.
   - Linked each source to both its recurring observance/national history entry and its fixed milestone entry in `data/workspace.json`.
   - Updated bilingual Khmer and English “Learn More” summaries in `data/knowledge.json` across all 24 entries with verified dates, file/property IDs, decision numbers, World Heritage criteria, and official Cambodian MCFA/UNESCO Khmer terminology.
 - Exported **Data v0.5.2** from **Workspace Revision 29** as `data/exports/khmer-calendar-data-0.5.2.json`.
@@ -47,8 +84,8 @@ All notable changes to Khmer Calendar Manager and its canonical event data catal
 - **Royal Ballet and Sbek Thom**
   - Corrected the calendar titles for the 2003 and 2005 UNESCO proclamations. Both traditions entered the Representative List on 4 November 2008.
 - **Chapei Dang Veng and Kun Lbokator**
-  - Documented UNESCO’s 29 November 2016 Chapei announcement and the Cambodian ministry’s 30 November date, which the calendar uses for the anniversary.
-  - Updated the Kun Lbokator entries with UNESCO’s account tracing the martial art to the first century.
+  - Documented UNESCO's 29 November 2016 Chapei announcement and the Cambodian ministry's 30 November date, which the calendar uses for the anniversary.
+  - Updated the Kun Lbokator entries with UNESCO's account tracing the martial art to the first century.
 - Exported **Data v0.5.1** from **Workspace Revision 28** as `data/exports/khmer-calendar-data-0.5.1.json`.
 
 ### Verification

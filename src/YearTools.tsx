@@ -7,8 +7,10 @@ export function YearReview({ data, selectedYear, saveSource, confirm, cancel }: 
   data: Catalog; selectedYear: number; saveSource: SaveSource;
   confirm: (sourceId: string, coverage: 'partial' | 'complete') => void; cancel: () => void;
 }) {
-  const [sourceId, setSourceId] = useState(''), [coverage, setCoverage] = useState<'partial' | 'complete'>('complete');
+  const existingCoverage = data.holidayCalendars.find(c => c.year === selectedYear)?.coverage;
+  const [sourceId, setSourceId] = useState(''), [coverage, setCoverage] = useState<'partial' | 'complete'>(existingCoverage === 'complete' ? 'partial' : 'complete');
   const [reviewed, setReviewed] = useState(false);
+  useEffect(() => setCoverage(existingCoverage === 'complete' ? 'partial' : 'complete'), [selectedYear, existingCoverage]);
   useEffect(() => setReviewed(false), [data, selectedYear]);
   const source = data.sources.find(s => s.id === sourceId && s.kind === 'government');
   return <section className="editor">

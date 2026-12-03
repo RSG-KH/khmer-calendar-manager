@@ -1,9 +1,18 @@
 {
-  "revision": 31,
+  "revision": 40,
   "data": {
     "schemaVersion": 4,
-    "dataVersion": "0.6.0",
+    "dataVersion": "0.6.1",
     "sources": [
+      {
+        "id": "akp-national-population-day-2026",
+        "kind": "other",
+        "title": "AKP: Cambodia to Observe National Population Day Every July 11",
+        "publisher": "Agence Kampuchea Presse (AKP)",
+        "url": "https://www.akp.gov.kh/index.php/post/detail/370970",
+        "publishedOn": "2026-05-22",
+        "notes": "Press dispatch published 22 May 2026 reporting a Royal Government sub-decree designating July 11 annually as National Population Day (without citing a decree number, signing date, or Khmer title); not designated as a public holiday."
+      },
       {
         "id": "arrival-s02",
         "kind": "other",
@@ -34,7 +43,7 @@
       {
         "id": "arrival-s05",
         "kind": "other",
-        "title": "Cambodia Daily: Phnom Penh Welcomes the New Year’s Angel",
+        "title": "Cambodia Daily: Phnom Penh Welcomes the New Year's Angel",
         "publisher": "The Cambodia Daily",
         "url": "https://english.cambodiadaily.com/2014/04/15/phnom-penh-welcomes-the-new-years-angel/",
         "publishedOn": "2014-04-15",
@@ -141,7 +150,7 @@
       {
         "id": "arrival-s20",
         "kind": "other",
-        "title": "Cambodianess: Khmer New Year — Things to Know About Cambodia’s Largest Festival",
+        "title": "Cambodianess: Khmer New Year — Things to Know About Cambodia's Largest Festival",
         "publisher": "Cambodianess",
         "url": "https://cambodianess.com/article/khmer-new-year-things-to-know-about-cambodias-largest-festival",
         "publishedOn": "2024-04-13",
@@ -150,7 +159,7 @@
       {
         "id": "arrival-s21",
         "kind": "other",
-        "title": "Cambodianess: Wat Phnom to Host Phnom Penh’s Khmer New Year",
+        "title": "Cambodianess: Wat Phnom to Host Phnom Penh's Khmer New Year",
         "publisher": "Cambodianess",
         "url": "https://cambodianess.com/article/wat-phnom-to-host-phnom-penhs-khmer-new-year",
         "publishedOn": "2024-03-29",
@@ -275,6 +284,24 @@
         "notes": "National Television of Cambodia (TVK) official Moha Sangkran broadcast archive and proclamations. Khmer description text is primary."
       },
       {
+        "id": "cambodia-national-population-day-2026",
+        "kind": "other",
+        "publisher": "Ministry of Public Works and Transport (MPWT)",
+        "title": "MPWT: National Population Day and World Population Day announcement (11 July 2026)",
+        "publishedOn": "2026-07-11",
+        "url": "https://www.mpwt.gov.kh/en/press/50686",
+        "notes": "Ministry announcement published 11 July 2026 documenting the combined English/Khmer observance title (ទិវាជាតិប្រជាជន និងទិវាប្រជាជនពិភពលោក)."
+      },
+      {
+        "id": "ilo-world-day-against-child-labour-2002",
+        "kind": "other",
+        "publisher": "International Labour Organization (ILO)",
+        "title": "ILO news release: ILO launches first World Day Against Child Labour 12 June 2002",
+        "publishedOn": "2002-06-05",
+        "url": "https://www.ilo.org/resource/news/ilo-launches-first-world-day-against-child-labour-12-june-2002",
+        "notes": "Published June 5, 2002: announces the formal ILO launch event at its Geneva offices on June 11, 2002 ahead of the first worldwide observance on June 12, 2002."
+      },
+      {
         "id": "khmer-lunar-calendar-capture-2026-09-10",
         "title": "Khmer Lunar Calendar website capture, 2000–2030",
         "publisher": "Khmer Lunar Calendar",
@@ -319,6 +346,25 @@
         "publisher": "LLM research dossiers citing UN, WHO, UNESCO, IFRC, ICAO, Cambodian sub-decrees and press archives",
         "kind": "historical",
         "reference": "docs/research (rounds 1-2): gpt6_astra_pro.md; gemini_3.8_flash_extend.md; sonnet_5_max.md; to_research.txt"
+      },
+      {
+        "id": "subdecree-01-ankr-bk-2024",
+        "kind": "government",
+        "publisher": "Royal Government of Cambodia",
+        "title": "Sub-decree No. 01 on Peace Day in Cambodia",
+        "publishedOn": "2024-01-01",
+        "reference": "📜 Anukret No. 01 ANKr.BK, 01 January 2024, signed by Prime Minister Hun Manet",
+        "referenceKm": "📜 អនុក្រឹត្យលេខ ០១ អនក្រ.បក ចុះថ្ងៃទី០១ ខែមករា ឆ្នាំ២០២៤ ស្តីពីទិវាសន្តិភាពនៅកម្ពុជា ចុះហត្ថលេខាដោយ សម្តេចមហាបវរធិបតី ហ៊ុន ម៉ាណែត នាយករដ្ឋមន្ត្រី"
+      },
+      {
+        "id": "subdecree-101-ankr-bk-2020",
+        "kind": "government",
+        "publisher": "Royal Government of Cambodia",
+        "title": "Sub-decree No. 101 on leave from 17 to 21 August 2020",
+        "publishedOn": "2020-07-15",
+        "reference": "📜 Anukret No. 101 ANKr.BK, 15 July 2020, signed by Prime Minister Hun Sen",
+        "referenceKm": "📜 អនុក្រឹត្យលេខ ១០១ អនក្រ.បក ចុះថ្ងៃទី១៥ ខែកក្កដា ឆ្នាំ២០២០ ស្តីពីការអនុញ្ញាតឱ្យមន្ត្រីរាជការ និយោជិត កម្មករ ឈប់សម្រាកការងារនៅថ្ងៃទី១៧ ទី១៨ ទី១៩ ទី២០ និងទី២១ ខែសីហា ឆ្នាំ២០២០ ចុះហត្ថលេខាដោយ សម្តេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន នាយករដ្ឋមន្ត្រី",
+        "notes": "Article 1 grants 17–21 August 2020 leave to compensate for 13–16 April 2020 Khmer New Year leave postponed under Sub-Decree No. 50 ANKr.BK (8 April 2020)."
       },
       {
         "id": "subdecree-112-ankr-bk-2020",
@@ -384,6 +430,15 @@
         "referenceKm": "📜 អនុក្រឹត្យលេខ ១៦៧ អនក្រ.បក ចុះថ្ងៃទី០៥ ខែកញ្ញា ឆ្នាំ២០២៥ ស្តីពីប្រតិទិនឈប់សម្រាកការងាររបស់មន្ត្រីរាជការ និយោជិត កម្មករ ប្រចាំឆ្នាំ២០២៦ ចុះហត្ថលេខាដោយ សម្តេចមហាបវរធិបតី ហ៊ុន ម៉ាណែត នាយករដ្ឋមន្ត្រី"
       },
       {
+        "id": "subdecree-19-ankr-bk-2018",
+        "kind": "government",
+        "publisher": "Royal Government of Cambodia",
+        "title": "Sub-decree No. 19 on the National Day of Remembrance",
+        "publishedOn": "2018-02-14",
+        "reference": "📜 Anukret No. 19 ANKr.BK, 14 February 2018, signed by Prime Minister Hun Sen",
+        "referenceKm": "📜 អនុក្រឹត្យលេខ ១៩ អនក្រ.បក ចុះថ្ងៃទី១៤ ខែកុម្ភៈ ឆ្នាំ២០១៨ ស្តីពីទិវាជាតិនៃការចងចាំ ចុះហត្ថលេខាដោយ សម្តេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន នាយករដ្ឋមន្ត្រី"
+      },
+      {
         "id": "subdecree-198-ankr-bk-2027",
         "title": "Sub-decree No. 198 on 2027 public holidays calendar",
         "publisher": "Royal Government of Cambodia",
@@ -424,9 +479,17 @@
         "title": "Sub-decree No. 230 on 2024 public holidays calendar",
         "publisher": "Royal Government of Cambodia",
         "kind": "government",
-        "reference": "📜 Anukret No. 230 ANKr.BK, 18 August 2023, signed by Prime Minister Hun Sen",
-        "publishedOn": "2023-08-18",
-        "referenceKm": "📜 អនុក្រឹត្យលេខ ២៣០ អនក្រ.បក ចុះថ្ងៃទី១៨ ខែសីហា ឆ្នាំ២០២៣ ស្តីពីប្រតិទិនឈប់សម្រាកការងាររបស់មន្ត្រីរាជការ និយោជិត កម្មករ ប្រចាំឆ្នាំ២០២៤ ចុះហត្ថលេខាដោយ សម្តេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន នាយករដ្ឋមន្ត្រី"
+        "reference": "📜 Anukret No. 230 ANKr.BK, 07 August 2023, signed by Prime Minister Hun Sen",
+        "publishedOn": "2023-08-07",
+        "referenceKm": "📜 អនុក្រឹត្យលេខ ២៣០ អនក្រ.បក ចុះថ្ងៃទី០៧ ខែសីហា ឆ្នាំ២០២៣ ស្តីពីប្រតិទិនឈប់សម្រាកការងាររបស់មន្ត្រីរាជការ និយោជិត កម្មករ ប្រចាំឆ្នាំ២០២៤ ចុះហត្ថលេខាដោយ សម្តេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន នាយករដ្ឋមន្ត្រី"
+      },
+      {
+        "id": "un-world-population-day",
+        "kind": "other",
+        "publisher": "United Nations",
+        "title": "World Population Day background",
+        "url": "https://www.un.org/en/observances/world-population-day/background",
+        "notes": "Established by UNDP Governing Council in 1989 and first marked globally on 11 July 1990 (formalized by UNGA Resolution 45/216)."
       },
       {
         "id": "unesco-ich-00060",
@@ -506,7 +569,7 @@
       {
         "id": "unesco-ich-02325-announcement",
         "kind": "other",
-        "title": "Traditional Khmer wedding is inscribed on UNESCO’s Representative List of the Intangible Cultural Heritage of Humanity",
+        "title": "Traditional Khmer wedding is inscribed on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity",
         "publisher": "UNESCO",
         "url": "https://www.unesco.org/en/articles/traditional-khmer-wedding-inscribed-unescos-representative-list-intangible-cultural-heritage",
         "publishedOn": "2026-12-02"
@@ -1030,8 +1093,8 @@
         "id": "chapei_dang_veng_unesco",
         "kind": "observance",
         "names": {
-          "en": "Chapei Dang Veng inscribed on the List of Intangible Cultural Heritage in Need of Urgent Safeguarding · {anniversary}",
-          "km": "ចាប៉ី​ដង​វែង ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
+          "en": "Chapei Dang Veng inscribed on the UNESCO List of Intangible Cultural Heritage in Need of Urgent Safeguarding · {anniversary}",
+          "km": "ចាប៉ី​ដង​វែង ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​ដែល​ត្រូវការ​ការពារ​ជាបន្ទាន់​របស់​អង្គការ​យូណេស្កូ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -1610,8 +1673,8 @@
         "id": "khmer_new_year_2",
         "kind": "observance",
         "names": {
-          "en": "Khmer New Year - Veareak Vanabat",
-          "km": "ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ - វារៈ​វ័ន​បត"
+          "en": "Khmer New Year – Veareak Vanabat",
+          "km": "ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ – វារៈ​វ័ន​បត"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10"
@@ -1624,8 +1687,8 @@
         "id": "khmer_new_year_3",
         "kind": "observance",
         "names": {
-          "en": "Khmer New Year - Veareak Laeung Sak",
-          "km": "ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ - ថ្ងៃ​ឡើង​ស័ក"
+          "en": "Khmer New Year – Veareak Laeung Sak",
+          "km": "ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ – ថ្ងៃ​ឡើង​ស័ក"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10"
@@ -1660,7 +1723,7 @@
         "kind": "observance",
         "names": {
           "en": "King's Coronation Day",
-          "km": "ព្រះ​រាជ​ពិធី​គ្រង​ព្រះ​បរម​រាជ​សម្បត្តិ ព្រះ​ករុណា​ព្រះ​បាទ​សម្តេច​ព្រះ​បរមនាថ នរោត្តម សីហមុនី ព្រះ​មហាក្សត្រ​នៃ​ព្រះរាជាណាចក្រ​កម្ពុជា"
+          "km": "ព្រះ​រាជ​ពិធី​គ្រង​ព្រះ​បរម​រាជ​សម្បត្តិ​របស់ ព្រះ​ករុណា​ព្រះ​បាទ​សម្តេច​ព្រះ​បរមនាថ នរោត្តម សីហមុនី ព្រះ​មហាក្សត្រ​នៃ​ព្រះរាជាណាចក្រ​កម្ពុជា"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -1731,8 +1794,8 @@
         "id": "krama_unesco",
         "kind": "observance",
         "names": {
-          "en": "Krama inscribed on the Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
-          "km": "ក្រមា ត្រូវ​បាន​ចុះក្នុងបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
+          "en": "Krama inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
+          "km": "ក្រមា ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​តំណាង​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​នៃ​មនុស្ស​ជាតិ​របស់​អង្គការ​យូណេស្កូ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -1750,8 +1813,8 @@
         "id": "kun_lbokator_unesco",
         "kind": "observance",
         "names": {
-          "en": "Kun Lbokator inscribed on the Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
-          "km": "គុន​ល្បុក្ក​តោ ត្រូវ​បាន​ចុះក្នុងបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
+          "en": "Kun Lbokator inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
+          "km": "គុន​ល្បុក្ក​តោ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​តំណាង​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​នៃ​មនុស្ស​ជាតិ​របស់​អង្គការ​យូណេស្កូ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -1770,8 +1833,8 @@
         "id": "lkhon_khol_wat_svay_andet_unesco",
         "kind": "observance",
         "names": {
-          "en": "Lkhon Khol Wat Svay Andet inscribed on the List of Intangible Cultural Heritage in Need of Urgent Safeguarding · {anniversary}",
-          "km": "ល្ខោន​ខោល​វត្ត​ស្វាយ​អណ្តែត ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្ប​ធម៌​អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
+          "en": "Lkhon Khol Wat Svay Andet inscribed on the UNESCO List of Intangible Cultural Heritage in Need of Urgent Safeguarding · {anniversary}",
+          "km": "ល្ខោន​ខោល​វត្ត​ស្វាយ​អណ្តែត ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្ប​ធម៌​អរូបី​ដែល​ត្រូវការ​ការពារ​ជាបន្ទាន់​របស់​អង្គការ​យូណេស្កូ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -1951,15 +2014,18 @@
         "kind": "observance",
         "names": {
           "en": "National Population Day and World Population Day",
-          "km": "ទិវា​​ប្រជាជនជាតិ និង​​ប្រជាជន​ពិភព​លោក"
+          "km": "ទិវា​ជាតិ​ប្រជាជន និង​ទិវា​ប្រជាជន​ពិភព​លោក"
         },
         "sourceIds": [
+          "akp-national-population-day-2026",
+          "cambodia-national-population-day-2026",
           "khmer-lunar-calendar-capture-2026-09-10",
-          "research-event-origins-2026-09-18"
+          "research-event-origins-2026-09-18",
+          "un-world-population-day"
         ],
         "rule": {
           "type": "solar",
-          "fromYear": 1989,
+          "fromYear": 2026,
           "month": 7,
           "day": 11
         }
@@ -1969,7 +2035,7 @@
         "kind": "observance",
         "names": {
           "en": "New Year's Day",
-          "km": "ទិវា​ចូល​ឆ្នាំ​សាកល"
+          "km": "ទិវា​ចូល​ឆ្នាំ​សកល"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10"
@@ -2228,8 +2294,8 @@
         "id": "static_chapei_dang_veng_inscribed_on_the_list_of_intangib",
         "kind": "historical",
         "names": {
-          "en": "Chapei Dang Veng inscribed on the List of Intangible Cultural Heritage in Need of Urgent Safeguarding",
-          "km": "ចាប៉ី​ដង​វែង ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្បធម៌អរូបីនៃមនុស្សជាតិ"
+          "en": "Chapei Dang Veng inscribed on the UNESCO List of Intangible Cultural Heritage in Need of Urgent Safeguarding",
+          "km": "ចាប៉ី​ដង​វែង ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​ដែល​ត្រូវការ​ការពារ​ជាបន្ទាន់​របស់​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -2276,15 +2342,16 @@
         "id": "static_happy_world_day_against_child_labour",
         "kind": "historical",
         "names": {
-          "en": "Happy World Day Against Child Labour",
+          "en": "World Day Against Child Labour",
           "km": "ទិវា​ពិភព​លោក​ប្រឆាំង​ពលកម្ម​កុមារ"
         },
         "sourceIds": [
+          "ilo-world-day-against-child-labour-2002",
           "khmer-lunar-calendar-capture-2026-09-10"
         ],
-        "originalDate": "2001-06-12",
+        "originalDate": "2002-06-12",
         "dates": [
-          "2001-06-12"
+          "2002-06-12"
         ]
       },
       {
@@ -2385,8 +2452,8 @@
         "id": "static_krama_inscribed_on_the_representative_list_of_the_",
         "kind": "historical",
         "names": {
-          "en": "Krama inscribed on the Representative List of the Intangible Cultural Heritage of Humanity",
-          "km": "ក្រមា ត្រូវ​បាន​ចុះក្នុងបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ"
+          "en": "Krama inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity",
+          "km": "ក្រមា ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​តំណាង​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​នៃ​មនុស្ស​ជាតិ​របស់​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -2401,8 +2468,8 @@
         "id": "static_kun_lbokator_inscribed_on_the_representative_list_",
         "kind": "historical",
         "names": {
-          "en": "Kun Lbokator inscribed on the Representative List of the Intangible Cultural Heritage of Humanity",
-          "km": "គុន​ល្បុក្ក​តោ ត្រូវ​បាន​ចុះក្នុងបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ"
+          "en": "Kun Lbokator inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity",
+          "km": "គុន​ល្បុក្ក​តោ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​តំណាង​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​នៃ​មនុស្ស​ជាតិ​របស់​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -2418,8 +2485,8 @@
         "id": "static_lkhon_khol_wat_svay_andet_inscribed_on_the_list_of",
         "kind": "historical",
         "names": {
-          "en": "Lkhon Khol Wat Svay Andet inscribed on the List of Intangible Cultural Heritage in Need of Urgent Safeguarding",
-          "km": "ល្ខោន​ខោល​វត្ត​ស្វាយ​អណ្តែត ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្ប​ធម៌​អរូបីនៃមនុស្សជាតិ"
+          "en": "Lkhon Khol Wat Svay Andet inscribed on the UNESCO List of Intangible Cultural Heritage in Need of Urgent Safeguarding",
+          "km": "ល្ខោន​ខោល​វត្ត​ស្វាយ​អណ្តែត ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្ប​ធម៌​អរូបី​ដែល​ត្រូវការ​ការពារ​ជាបន្ទាន់​របស់​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -2435,7 +2502,7 @@
         "kind": "historical",
         "names": {
           "en": "M-13, Tuol Sleng Genocide Museum, and Choeung Ek were inscribed on the UNESCO World Heritage List",
-          "km": "បូជ​នីយ​ដ្ឋាន​ចង​ចាំនៃកម្ពុជា៖ ពីទីតាំងឧក្រិដ្ឋកម្មមកជា មណ្ឌលផ្សះផ្សានិងសន្តិភាព ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​ពិភពលោករបស់អង្គការយូណេស្កូ"
+          "km": "បូជនីយដ្ឋាន​ចងចាំ​នៃ​កម្ពុជា៖ ពីទីតាំង​ឧក្រិដ្ឋកម្ម មកជា​មណ្ឌល​ផ្សះផ្សា និង​សន្តិភាព ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិកភណ្ឌ​ពិភពលោក​របស់​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -2501,7 +2568,7 @@
         "kind": "historical",
         "names": {
           "en": "The archives of Tuol Sleng Genocide Museum are registered as part of the Memory of the World by UNESCO",
-          "km": "សារ​មន្ទីរ​ឧក្រិដ្ឋ​កម្ម​ប្រល័យ​ពូជ​សាសន៍​ទួល​ស្លែង ត្រូវ​បានចុះក្នុងបញ្ជីស្មារតីចងចាំ នៃពិភពលោករបស់យូណេស្កូ"
+          "km": "បណ្ណសារ​សារមន្ទីរ​ឧក្រិដ្ឋកម្ម​ប្រល័យ​ពូជសាសន៍​ទួល​ស្លែង ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​ស្មារតី​ចងចាំ​នៃ​ពិភព​លោក​របស់​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -2516,8 +2583,8 @@
         "id": "static_traditional_khmer_wedding_unesco",
         "kind": "historical",
         "names": {
-          "en": "Traditional Khmer wedding inscribed on the Representative List of the Intangible Cultural Heritage of Humanity",
-          "km": "អាពាហ៍ពិពាហ៍ខ្មែរត្រូវបានចុះក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ"
+          "en": "Traditional Khmer wedding inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity",
+          "km": "អាពាហ៍ពិពាហ៍​ខ្មែរ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​តំណាង​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​នៃ​មនុស្ស​ជាតិ​របស់​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
           "unesco-ich-02325",
@@ -2532,8 +2599,8 @@
         "id": "static_tug_of_war_inscribed_on_the_representative_list_of",
         "kind": "historical",
         "names": {
-          "en": "Tug of War inscribed on the Representative List of the Intangible Cultural Heritage of Humanity",
-          "km": "ល្បែង​ទាញ​ព្រ័ត្រ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិកភណ្ឌពិភពលោក"
+          "en": "Tug of War inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity",
+          "km": "ល្បែង​ទាញ​ព្រ័ត្រ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​តំណាង​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​នៃ​មនុស្ស​ជាតិ​របស់​អង្គការ​យូណេស្កូ"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -2596,8 +2663,8 @@
         "id": "traditional_khmer_wedding_unesco",
         "kind": "observance",
         "names": {
-          "en": "Traditional Khmer wedding inscribed on the Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
-          "km": "អាពាហ៍ពិពាហ៍ខ្មែរត្រូវបានចុះក្នុងបញ្ជីតំណាងបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
+          "en": "Traditional Khmer wedding inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
+          "km": "អាពាហ៍ពិពាហ៍​ខ្មែរ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​តំណាង​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​នៃ​មនុស្ស​ជាតិ​របស់​អង្គការ​យូណេស្កូ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
           "unesco-ich-02325",
@@ -2615,8 +2682,8 @@
         "id": "tug_of_war_unesco",
         "kind": "observance",
         "names": {
-          "en": "Tug of War inscribed on the Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
-          "km": "ល្បែង​ទាញ​ព្រ័ត្រ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​បេតិក​ភណ្ឌ​វប្បធម៌អរូបីនៃមនុស្សជាតិ ខួបលើកទី{anniversary}"
+          "en": "Tug of War inscribed on the UNESCO Representative List of the Intangible Cultural Heritage of Humanity · {anniversary}",
+          "km": "ល្បែង​ទាញ​ព្រ័ត្រ ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​តំណាង​បេតិក​ភណ្ឌ​វប្បធម៌​អរូបី​នៃ​មនុស្ស​ជាតិ​របស់​អង្គការ​យូណេស្កូ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -2635,7 +2702,7 @@
         "kind": "observance",
         "names": {
           "en": "The archives of Tuol Sleng Genocide Museum are registered as part of the Memory of the World by UNESCO · {anniversary}",
-          "km": "បណ្ណសារ​សារមន្ទីរ​ឧក្រិដ្ឋកម្ម​ប្រល័យ​ពូជសាសន៍​ទួល​ស្លែង ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​ស្មារតី​ចងចាំ​នៃ​ពិភព​លោក​របស់​យូណេស្កូ ខួបលើកទី{anniversary}"
+          "km": "បណ្ណសារ​សារមន្ទីរ​ឧក្រិដ្ឋកម្ម​ប្រល័យ​ពូជសាសន៍​ទួល​ស្លែង ត្រូវ​បាន​ចុះ​ក្នុង​បញ្ជី​ស្មារតី​ចងចាំ​នៃ​ពិភព​លោក​របស់​អង្គការ​យូណេស្កូ ខួបលើកទី{anniversary}"
         },
         "sourceIds": [
           "khmer-lunar-calendar-capture-2026-09-10",
@@ -2776,19 +2843,19 @@
         "id": "world_day_against_child_labour",
         "kind": "observance",
         "names": {
-          "en": "Happy World Day Against Child Labour · {anniversary}",
-          "km": "ទិវា​ពិភព​លោក​ប្រឆាំង​ពលកម្ម​កុមារ ខួបលើកទី{anniversary}"
+          "en": "World Day Against Child Labour",
+          "km": "ទិវា​ពិភព​លោក​ប្រឆាំង​ពលកម្ម​កុមារ"
         },
         "sourceIds": [
+          "ilo-world-day-against-child-labour-2002",
           "khmer-lunar-calendar-capture-2026-09-10"
         ],
         "rule": {
           "type": "solar",
-          "fromYear": 2002,
+          "fromYear": 2003,
           "month": 6,
           "day": 12
-        },
-        "anniversaryBase": 2001
+        }
       },
       {
         "id": "world_environment_day",
@@ -2860,6 +2927,25 @@
           "fromYear": 1989,
           "month": 5,
           "day": 31
+        }
+      },
+      {
+        "id": "world_population_day",
+        "kind": "observance",
+        "names": {
+          "en": "World Population Day",
+          "km": "ទិវា​ប្រជាជន​ពិភព​លោក"
+        },
+        "sourceIds": [
+          "khmer-lunar-calendar-capture-2026-09-10",
+          "un-world-population-day"
+        ],
+        "rule": {
+          "type": "solar",
+          "month": 7,
+          "day": 11,
+          "fromYear": 1990,
+          "throughYear": 2025
         }
       },
       {
@@ -3545,6 +3631,16 @@
             "eventId": "meak_bochea"
           },
           {
+            "id": "2018_national_day_of_remembrance",
+            "eventId": "national_day_of_remembrance",
+            "dates": [
+              "2018-05-20"
+            ],
+            "sourceIds": [
+              "subdecree-19-ankr-bk-2018"
+            ]
+          },
+          {
             "id": "2018_new_year_day",
             "dates": [
               "2018-01-01"
@@ -3881,28 +3977,122 @@
             "dates": [
               "2020-04-13"
             ],
-            "eventId": "khmer_new_year_1"
+            "eventId": "khmer_new_year_1",
+            "status": "cancelled",
+            "sourceIds": [
+              "subdecree-101-ankr-bk-2020",
+              "subdecree-112-ankr-bk-2020"
+            ],
+            "noteId": "khmer_new_year_leave_2020"
           },
           {
             "id": "2020_khmer_new_year_2_1",
             "dates": [
               "2020-04-14"
             ],
-            "eventId": "khmer_new_year_2"
+            "eventId": "khmer_new_year_2",
+            "status": "cancelled",
+            "sourceIds": [
+              "subdecree-101-ankr-bk-2020",
+              "subdecree-112-ankr-bk-2020"
+            ],
+            "noteId": "khmer_new_year_leave_2020"
           },
           {
             "id": "2020_khmer_new_year_2_2",
             "dates": [
               "2020-04-15"
             ],
-            "eventId": "khmer_new_year_2"
+            "eventId": "khmer_new_year_2",
+            "status": "cancelled",
+            "sourceIds": [
+              "subdecree-101-ankr-bk-2020",
+              "subdecree-112-ankr-bk-2020"
+            ],
+            "noteId": "khmer_new_year_leave_2020"
           },
           {
             "id": "2020_khmer_new_year_3",
             "dates": [
               "2020-04-16"
             ],
-            "eventId": "khmer_new_year_3"
+            "eventId": "khmer_new_year_3",
+            "status": "cancelled",
+            "sourceIds": [
+              "subdecree-101-ankr-bk-2020",
+              "subdecree-112-ankr-bk-2020"
+            ],
+            "noteId": "khmer_new_year_leave_2020"
+          },
+          {
+            "id": "2020_khmer_new_year_compensatory_1",
+            "names": {
+              "en": "Khmer New Year Compensatory Holiday",
+              "km": "ថ្ងៃ​ឈប់​សម្រាក​សង សម្រាប់​ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ"
+            },
+            "dates": [
+              "2020-08-17"
+            ],
+            "sourceIds": [
+              "subdecree-101-ankr-bk-2020"
+            ],
+            "noteId": "khmer_new_year_leave_2020"
+          },
+          {
+            "id": "2020_khmer_new_year_compensatory_2",
+            "names": {
+              "en": "Khmer New Year Compensatory Holiday",
+              "km": "ថ្ងៃ​ឈប់​សម្រាក​សង សម្រាប់​ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ"
+            },
+            "dates": [
+              "2020-08-18"
+            ],
+            "sourceIds": [
+              "subdecree-101-ankr-bk-2020"
+            ],
+            "noteId": "khmer_new_year_leave_2020"
+          },
+          {
+            "id": "2020_khmer_new_year_compensatory_3",
+            "names": {
+              "en": "Khmer New Year Compensatory Holiday",
+              "km": "ថ្ងៃ​ឈប់​សម្រាក​សង សម្រាប់​ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ"
+            },
+            "dates": [
+              "2020-08-19"
+            ],
+            "sourceIds": [
+              "subdecree-101-ankr-bk-2020"
+            ],
+            "noteId": "khmer_new_year_leave_2020"
+          },
+          {
+            "id": "2020_khmer_new_year_compensatory_4",
+            "names": {
+              "en": "Khmer New Year Compensatory Holiday",
+              "km": "ថ្ងៃ​ឈប់​សម្រាក​សង សម្រាប់​ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ"
+            },
+            "dates": [
+              "2020-08-20"
+            ],
+            "sourceIds": [
+              "subdecree-101-ankr-bk-2020"
+            ],
+            "noteId": "khmer_new_year_leave_2020"
+          },
+          {
+            "id": "2020_khmer_new_year_compensatory_5",
+            "names": {
+              "en": "Khmer New Year Compensatory Holiday",
+              "km": "ថ្ងៃ​ឈប់​សម្រាក​សង សម្រាប់​ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ"
+            },
+            "dates": [
+              "2020-08-21"
+            ],
+            "sourceIds": [
+              "subdecree-101-ankr-bk-2020"
+            ],
+            "noteId": "khmer_new_year_leave_2020"
           },
           {
             "id": "2020_king_coronation_day",
@@ -4600,6 +4790,16 @@
             "noteId": "pchum"
           },
           {
+            "id": "2024_peace_day_cambodia",
+            "eventId": "peace_day_cambodia",
+            "dates": [
+              "2024-12-29"
+            ],
+            "sourceIds": [
+              "subdecree-01-ankr-bk-2024"
+            ]
+          },
+          {
             "id": "2024_queen_mother_birthday",
             "dates": [
               "2024-06-18"
@@ -4695,10 +4895,6 @@
           },
           {
             "id": "2025_khmer_new_year_2",
-            "names": {
-              "en": "Khmer New Year - Veareak Vanabat",
-              "km": "ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ - វារ:​វ័ន​បត"
-            },
             "dates": [
               "2025-04-15"
             ],
@@ -4713,10 +4909,6 @@
           },
           {
             "id": "2025_king_coronation_day",
-            "names": {
-              "en": "King's Coronation Day",
-              "km": "ព្រះ​រាជ​ពិធី​គ្រង​ព្រះ​បរម​រាជ​សម្បត្តិ​របស់​ ព្រះ​ករុណា​ព្រះ​បាទ​សម្តេច​ព្រះ​បរមនាថ នរោត្តម សីហមុនី ព្រះ​មហាក្សត្រ​នៃ​ព្រះរាជាណាចក្រ​កម្ពុជា"
-            },
             "dates": [
               "2025-10-29"
             ],
@@ -4870,10 +5062,6 @@
           },
           {
             "id": "2026_khmer_new_year_2",
-            "names": {
-              "en": "Khmer New Year - Veareak Vanabat",
-              "km": "ពិធី​បុណ្យ​ចូល​ឆ្នាំ​ថ្មី ប្រពៃណី​ជាតិ - វារ:​វ័ន​បត"
-            },
             "dates": [
               "2026-04-15"
             ],
@@ -4888,10 +5076,6 @@
           },
           {
             "id": "2026_king_coronation_day",
-            "names": {
-              "en": "King's Coronation Day",
-              "km": "ព្រះ​រាជ​ពិធី​គ្រង​ព្រះ​បរម​រាជ​សម្បត្តិ​របស់​ ព្រះ​ករុណា​ព្រះ​បាទ​សម្តេច​ព្រះ​បរមនាថ នរោត្តម សីហមុនី ព្រះ​មហាក្សត្រ​នៃ​ព្រះរាជាណាចក្រ​កម្ពុជា"
-            },
             "dates": [
               "2026-10-29"
             ],
@@ -5211,7 +5395,7 @@
           "1999-09-14"
         ],
         "sourceId": "research-event-origins-2026-09-18",
-        "reason": "The 54th session opened on the second Tuesday, 14 September 1999; the Secretary-General’s message SG/SM/7126 dates the observance to that day."
+        "reason": "The 54th session opened on the second Tuesday, 14 September 1999; the Secretary-General's message SG/SM/7126 dates the observance to that day."
       },
       {
         "eventId": "international_peace_day_ga_opening",
@@ -5711,7 +5895,15 @@
       }
     ],
     "holidayNotes": {
-      "pchum": "The official Anukret (sub-decree) lists all three Pchum Ben days as ពិធីបុណ្យភ្ជុំបិណ្ឌ (Pchum Ben Festival). This entry keeps a deliberate per-day title — Ben 14 (the 14 រោច Kan Ben day), Pchum Ben Festival (the 15 រោច climax) or Post Pchum Ben Festival (the travel-bonus day after the festival) — do not override these labels back to the single sub-decree title."
+      "pchum": "The official Anukret (sub-decree) lists all three Pchum Ben days as ពិធីបុណ្យភ្ជុំបិណ្ឌ (Pchum Ben Festival). This entry keeps a deliberate per-day title — Ben 14 (the 14 រោច Kan Ben day), Pchum Ben Festival (the 15 រោច climax) or Post Pchum Ben Festival (the travel-bonus day after the festival) — do not override these labels back to the single sub-decree title.",
+      "khmer_new_year_leave_2020": {
+        "km": "ពិធីបុណ្យចូលឆ្នាំថ្មីប្រពៃណីជាតិខ្មែរ ឆ្នាំ២០២០ មានរយៈពេល ៤ ថ្ងៃ គឺចាប់ពីថ្ងៃទី១៣ ដល់ថ្ងៃទី១៦ ខែមេសា។ ដើម្បីកាត់បន្ថយហានិភ័យនៃការឆ្លងជំងឺកូវីដ-១៩ រាជរដ្ឋាភិបាលកម្ពុជាបានលើកពេលឈប់សម្រាកការងារ តាមអនុក្រឹត្យលេខ៥០ ចុះថ្ងៃទី៨ ខែមេសា។ មាត្រា១ នៃអនុក្រឹត្យលេខ១០១ ចុះថ្ងៃទី១៥ ខែកក្កដា បានអនុញ្ញាតឱ្យមន្ត្រីរាជការ និយោជិត និងកម្មករឈប់សម្រាកសងចំនួនប្រាំថ្ងៃ ចាប់ពីថ្ងៃទី១៧ ដល់ថ្ងៃទី២១ ខែសីហា។",
+        "en": "Khmer New Year fell on April 13–16 in 2020. To reduce the risk of COVID-19 spreading, Cambodia postponed the days off work under Sub-Decree No. 50 of April 8. Article 1 of Sub-Decree No. 101 of July 15 granted civil servants, employees and workers five days of compensatory leave from August 17 to 21.",
+        "question": {
+          "km": "ហេតុអ្វីបានជារាជរដ្ឋាភិបាលកម្ពុជាលើកពេលឈប់សម្រាកបុណ្យចូលឆ្នាំថ្មីពីថ្ងៃទី១៣ ដល់ថ្ងៃទី១៦ ខែមេសា ឆ្នាំ២០២០ ហើយកំណត់យកថ្ងៃទី១៧ ដល់ថ្ងៃទី២១ ខែសីហា ជាថ្ងៃឈប់សម្រាកសង ?",
+          "en": "Why did Cambodia postpone Khmer New Year leave for April 13–16, 2020, and grant compensatory leave on August 17–21?"
+        }
+      }
     }
   },
   "history": [
@@ -45208,6 +45400,464 @@
           "section": "Holiday note",
           "id": "pchum",
           "action": "added"
+        }
+      ]
+    },
+    {
+      "revision": 32,
+      "at": "2026-12-03T20:19:58.410Z",
+      "note": "Release 0.6.1 content and historical decree updates (2018/2020/2024 amendments, Population Day split, Child Labour 2002, UNESCO & Khmer text fixes, Sub-Decree No. 230 date fix)",
+      "changes": [
+        {
+          "section": "Version",
+          "id": "0.6.1",
+          "action": "changed"
+        },
+        {
+          "section": "Source",
+          "id": "cambodia-national-population-day-2026",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "ilo-world-day-against-child-labour-2002",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "subdecree-01-ankr-bk-2024",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "subdecree-101-ankr-bk-2020",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "subdecree-19-ankr-bk-2018",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "subdecree-230-ankr-bk-2024",
+          "action": "changed"
+        },
+        {
+          "section": "Source",
+          "id": "un-world-population-day",
+          "action": "added"
+        },
+        {
+          "section": "Event",
+          "id": "chapei_dang_veng_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "khmer_new_year_2",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "khmer_new_year_3",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "krama_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "kun_lbokator_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "lkhon_khol_wat_svay_andet_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "national_population_day",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "new_year_day",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_chapei_dang_veng_inscribed_on_the_list_of_intangib",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_happy_world_day_against_child_labour",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_krama_inscribed_on_the_representative_list_of_the_",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_kun_lbokator_inscribed_on_the_representative_list_",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_lkhon_khol_wat_svay_andet_inscribed_on_the_list_of",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_m_13_tuol_sleng_genocide_museum_and_choeung_ek_wer",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_the_archives_of_tuol_sleng_genocide_museum_are_reg",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_traditional_khmer_wedding_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_tug_of_war_inscribed_on_the_representative_list_of",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "traditional_khmer_wedding_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "tug_of_war_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "tuol_sleng_archives_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "world_day_against_child_labour",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "world_population_day",
+          "action": "added"
+        },
+        {
+          "section": "Holiday",
+          "id": "2018/2018_national_day_of_remembrance",
+          "action": "added"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_1",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_2_1",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_2_2",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_3",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_1",
+          "action": "added"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_2",
+          "action": "added"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_3",
+          "action": "added"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_4",
+          "action": "added"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_5",
+          "action": "added"
+        },
+        {
+          "section": "Holiday",
+          "id": "2024/2024_peace_day_cambodia",
+          "action": "added"
+        },
+        {
+          "section": "Holiday",
+          "id": "2025/2025_khmer_new_year_2",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2026/2026_khmer_new_year_2",
+          "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 33,
+      "at": "2026-12-03T20:46:28.523Z",
+      "note": "Standardize English apostrophes in sources and overrides to ASCII straight single quotes",
+      "changes": [
+        {
+          "section": "Source",
+          "id": "arrival-s05",
+          "action": "changed"
+        },
+        {
+          "section": "Source",
+          "id": "arrival-s20",
+          "action": "changed"
+        },
+        {
+          "section": "Source",
+          "id": "arrival-s21",
+          "action": "changed"
+        },
+        {
+          "section": "Source",
+          "id": "unesco-ich-02325-announcement",
+          "action": "changed"
+        },
+        {
+          "section": "Correction",
+          "id": "international_peace_day_ga_opening/1999",
+          "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 34,
+      "at": "2026-12-03T21:17:33.423Z",
+      "note": "Align Coronation Day decree wording (របស់), specify Khmer Urgent Safeguarding list on Chapei/Lkhon Khol, and separate ILO/Population Day publication vs event dates",
+      "changes": [
+        {
+          "section": "Source",
+          "id": "cambodia-national-population-day-2026",
+          "action": "changed"
+        },
+        {
+          "section": "Source",
+          "id": "ilo-world-day-against-child-labour-2002",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "chapei_dang_veng_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "king_coronation_day",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "lkhon_khol_wat_svay_andet_unesco",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_chapei_dang_veng_inscribed_on_the_list_of_intangib",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "static_lkhon_khol_wat_svay_andet_inscribed_on_the_list_of",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2025/2025_king_coronation_day",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2026/2026_king_coronation_day",
+          "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 35,
+      "at": "2026-12-03T21:41:56.557Z",
+      "note": "Split National Population Day sources into May 22 AKP dispatch (designation) and July 11 MPWT announcement (combined title), dropping unverified May 21 decree date",
+      "changes": [
+        {
+          "section": "Source",
+          "id": "akp-national-population-day-2026",
+          "action": "added"
+        },
+        {
+          "section": "Source",
+          "id": "cambodia-national-population-day-2026",
+          "action": "changed"
+        },
+        {
+          "section": "Event",
+          "id": "national_population_day",
+          "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 36,
+      "at": "2026-12-03T21:56:05.513Z",
+      "note": "Remove the UN background webpage publication date. December 21, 1990 is the adoption date of General Assembly resolution 45/216.",
+      "changes": [
+        {
+          "section": "Version",
+          "id": "0.6.2",
+          "action": "changed"
+        },
+        {
+          "section": "Source",
+          "id": "un-world-population-day",
+          "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 37,
+      "at": "2026-12-03T22:07:59.496Z",
+      "note": "Consolidate the unreleased Manager catalog and citation correction under data version 0.6.1.",
+      "changes": [
+        {
+          "section": "Version",
+          "id": "0.6.1",
+          "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 38,
+      "at": "2026-12-03T23:00:22.838Z",
+      "note": "Clarify the Khmer title of the five August 2020 compensatory leave dates for the Khmer New Year festival.",
+      "changes": [
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_1",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_2",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_3",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_4",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_5",
+          "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 39,
+      "at": "2026-12-04T00:41:05.750Z",
+      "note": "Share the bilingual 2020 leave notice across the four postponed April days off and five August compensatory holidays.",
+      "changes": [
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_1",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_2_1",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_2_2",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_3",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_1",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_2",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_3",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_4",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday",
+          "id": "2020/2020_khmer_new_year_compensatory_5",
+          "action": "changed"
+        },
+        {
+          "section": "Holiday note",
+          "id": "khmer_new_year_leave_2020",
+          "action": "added"
+        }
+      ]
+    },
+    {
+      "revision": 40,
+      "at": "2026-12-04T01:14:12.875Z",
+      "note": "Shorten the Khmer and English Ask AI questions for the August 2020 compensatory holidays.",
+      "changes": [
+        {
+          "section": "Holiday note",
+          "id": "khmer_new_year_leave_2020",
+          "action": "changed"
         }
       ]
     }

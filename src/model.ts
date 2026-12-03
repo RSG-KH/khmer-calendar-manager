@@ -3,6 +3,8 @@ import { GregorianDate, KhmerCalendarEngine, createRule, type RecurrenceRule, ty
 export const engine = new KhmerCalendarEngine();
 export const ENGINE_VERSION = engine.version;
 export type Names = { en: string; km: string };
+export type PublicHolidayNote = Names & { question?: Names };
+export type HolidayNote = string | PublicHolidayNote;
 export type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never;
 export type RuleSpec = WithoutId<RuleInput>;
 export type CatalogRule = RuleSpec & { id?: string };
@@ -20,8 +22,9 @@ export const CHINESE_FESTIVAL_IDS = new Set([
   'chinese_qingming_festival',
   'chinese_winter_solstice',
 ]);
-export function parseArrivalClock(localTime: string): { minuteOfDay: number; second: number | null; precision: 'minute' | 'second' } | null {
-  const parts = String(localTime).match(/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
+export function parseArrivalClock(localTime: unknown): { minuteOfDay: number; second: number | null; precision: 'minute' | 'second' } | null {
+  if (typeof localTime !== 'string') return null;
+  const parts = localTime.match(/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
   if (!parts) return null;
   const second = parts[3] !== undefined ? Number(parts[3]) : null;
   return { minuteOfDay: Number(parts[1]) * 60 + Number(parts[2]), second, precision: second === null ? 'minute' : 'second' };
@@ -71,7 +74,7 @@ export type NewYearArrival = {
 export type Catalog = {
   schemaVersion: 2 | 3 | 4; dataVersion: string; sources: Source[]; events: Event[];
   eventCalendars?: EventCalendar[]; holidayCalendars: HolidayCalendar[];
-  holidayNotes?: Record<string, string>; overrides: Override[];
+  holidayNotes?: Record<string, HolidayNote>; overrides: Override[];
   /** Required at schemaVersion 3 and 4; absent in version 2 catalogs. */
   newYearArrivals?: NewYearArrival[];
 };
@@ -85,8 +88,19 @@ export function holidaySourceIds(h: Holiday, calendar: HolidayCalendar): string[
 export function holidayNames(h: Holiday, catalog: Pick<Catalog, 'events'>): Names {
   return h.names ?? (h.eventId ? catalog.events.find(e => e.id === h.eventId)?.names : undefined) ?? { en: '', km: '' };
 }
+function resolveHolidayNote(h: Holiday, catalog: Pick<Catalog, 'holidayNotes'>): HolidayNote | undefined {
+  if (h.note !== undefined) return h.note;
+  return h.noteId && catalog.holidayNotes && Object.hasOwn(catalog.holidayNotes, h.noteId)
+    ? catalog.holidayNotes[h.noteId]
+    : undefined;
+}
 export function holidayNote(h: Holiday, catalog: Pick<Catalog, 'holidayNotes'>): string | undefined {
-  return h.note ?? (h.noteId ? catalog.holidayNotes?.[h.noteId] : undefined);
+  const note = resolveHolidayNote(h, catalog);
+  return typeof note === 'string' ? note : note?.en;
+}
+export function holidayDisplayNote(h: Holiday, catalog: Pick<Catalog, 'holidayNotes'>): PublicHolidayNote | undefined {
+  const note = resolveHolidayNote(h, catalog);
+  return typeof note === 'object' ? note : undefined;
 }
 export function arrivalClockFields(record: NewYearArrival) {
   if (record.status !== 'evidenced') return null;
@@ -132,6 +146,20 @@ function unique(values: unknown[], path: string): void {
 function optionalText(v: Record<string, any>, field: string, path: string, max = 5000): void {
   if (v[field] !== undefined) text(v[field], `${path}.${field}`, max, false);
 }
+function validateSharedHolidayNote(value: unknown, path: string): void {
+  if (typeof value === 'string') {
+    text(value, path, 5000);
+    return;
+  }
+  const note = object(value, path, ['en', 'km', 'question']);
+  text(note.en, `${path}.en`, 5000);
+  text(note.km, `${path}.km`, 5000);
+  if (note.question !== undefined) {
+    const question = object(note.question, `${path}.question`, ['en', 'km']);
+    text(question.en, `${path}.question.en`, 500);
+    text(question.km, `${path}.question.km`, 500);
+  }
+}
 function dates(value: unknown, path: string, allowEmpty = false, expectedYear?: number): void {
   array(value, path); if (!allowEmpty && !value.length) fail(path, 'at least one date is required');
   value.forEach((date, i) => {
@@ -171,10 +199,10 @@ export function validateCatalog(input: unknown): Catalog {
   for (const key of ['sources', 'events', 'holidayCalendars', 'overrides']) array(v[key], key);
   if (v.schemaVersion < 4) array(v.eventCalendars, 'eventCalendars');
   if (v.holidayNotes !== undefined) {
-    if (!v.holidayNotes || typeof v.holidayNotes !== 'object' || Array.isArray(v.holidayNotes)) fail('holidayNotes', 'expected an object mapping note IDs to text');
+    if (!v.holidayNotes || typeof v.holidayNotes !== 'object' || Array.isArray(v.holidayNotes)) fail('holidayNotes', 'expected an object mapping note IDs to shared notes');
     for (const [noteId, body] of Object.entries(v.holidayNotes)) {
       id(noteId, `holidayNotes.${noteId}`);
-      text(body, `holidayNotes.${noteId}`, 5000);
+      validateSharedHolidayNote(body, `holidayNotes.${noteId}`);
     }
   }
   v.sources.forEach((source: unknown, i: number) => validateSource(source, `sources[${i}]`, v.schemaVersion));
@@ -264,7 +292,12 @@ export function validateCatalog(input: unknown): Catalog {
     year(c.year, `${p}.year`);
     if (!['complete', 'partial'].includes(c.coverage)) fail(p, 'coverage must be complete or partial');
     array(c.holidays, `${p}.holidays`);
-    sourceIds(c.sourceIds, `${p}.sourceIds`, true, c.holidays.every(h => ((h as Holiday | null)?.status ?? (v.schemaVersion >= 4 ? 'active' : undefined)) === 'draft'));
+    const allowEmptyParentSources = c.holidays.every(h => {
+      const row = h as Holiday | null;
+      const st = row && typeof row === 'object' ? (row.status ?? (v.schemaVersion >= 4 ? 'active' : undefined)) : undefined;
+      return !row || typeof row !== 'object' || st === 'draft' || (Array.isArray(row.sourceIds) && row.sourceIds.length > 0);
+    });
+    sourceIds(c.sourceIds, `${p}.sourceIds`, true, allowEmptyParentSources);
     const holidayFields = ['id', 'names', 'dates', 'status', 'sourceIds', 'eventId', 'note', ...(v.schemaVersion >= 4 ? ['noteId'] : [])];
     c.holidays.forEach((input: unknown, j: number) => {
       const hp = `${p}.holidays[${j}]`, h = object(input, hp, holidayFields);
@@ -285,13 +318,13 @@ export function validateCatalog(input: unknown): Catalog {
         if (!h.eventId || eventsMap.get(h.eventId)?.anniversaryBase === undefined) fail(`${hp}.names`, 'holiday name uses {anniversary} without an anniversaryBase on the linked event');
       }
       optionalText(h, 'note', hp);
+      const notesMap = v.holidayNotes;
       if (h.noteId !== undefined) {
         id(h.noteId, `${hp}.noteId`);
-        if (!v.holidayNotes?.[h.noteId]) fail(hp, `holiday note “${h.noteId}” does not exist in holidayNotes`);
+        if (!notesMap || !Object.hasOwn(notesMap, h.noteId)) fail(hp, `holiday note “${h.noteId}” does not exist in holidayNotes`);
       }
       if (h.note !== undefined && h.noteId !== undefined) fail(hp, 'set either note or noteId, not both');
-      const resolvedNote = h.note ?? (h.noteId ? v.holidayNotes?.[h.noteId] : undefined);
-      if (status === 'cancelled' && !resolvedNote?.trim()) fail(hp, 'a cancellation needs an explanation');
+      if (status === 'cancelled' && h.note === undefined && h.noteId === undefined) fail(hp, 'a cancellation needs an explanation');
     });
     unique(c.holidays.map(h => (h as Holiday).id), `${p}.holidays`);
   });
@@ -383,7 +416,10 @@ export function validateCatalog(input: unknown): Catalog {
 
 export function publicationIssues(data: Catalog): string[] {
   const issues: string[] = [];
-  for (const c of data.holidayCalendars) if (!c.sourceIds.length) issues.push(`Add the reviewed government publication for ${c.year} before exporting.`);
+  for (const c of data.holidayCalendars) {
+    const allRowsReady = c.holidays.length > 0 && c.holidays.every(h => holidayStatus(h) !== 'draft' && holidaySourceIds(h, c).length > 0);
+    if (!c.sourceIds.length && !allRowsReady) issues.push(`Add the reviewed government publication for ${c.year} before exporting.`);
+  }
   for (const e of data.events) if (!e.names.en.trim() || !e.names.km.trim()) issues.push(`Complete both names for event “${e.id}”.`);
   for (const c of data.eventCalendars ?? []) for (const e of c.events) if (!e.names.en.trim() || !e.names.km.trim()) issues.push(`Complete both names for recorded event “${e.id}”.`);
   for (const c of data.holidayCalendars) for (const h of c.holidays) {
@@ -478,6 +514,16 @@ export function upgradeCatalogToV4(input: unknown): Catalog {
   next.schemaVersion = 4;
   next.newYearArrivals = next.newYearArrivals ?? [];
   delete next.eventCalendars;
+  for (const s of next.sources) {
+    if (s.kind === 'government' && s.referenceKm === undefined && s.notes) {
+      const match = s.notes.match(/^(?:📜\s*)?(អនុក្រឹត្យលេខ\s*[០-៩0-9]+\s*អនក្រ\.បក[^\n]*)(?:\n+([\s\S]*))?$/);
+      if (match) {
+        s.referenceKm = `📜 ${match[1].trim()}`;
+        const rest = match[2]?.trim();
+        if (rest) s.notes = rest; else delete s.notes;
+      }
+    }
+  }
   for (const e of next.events) {
     delete e.description;
     if (e.rule) delete e.rule.id;

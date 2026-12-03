@@ -95,6 +95,8 @@ test('browser generates a year, saves unfinished work, corrects dates and confir
     await page.getByRole('button', { name: 'Add to draft', exact: true }).click();
     await navigate(page, 'Review & save');
     await page.getByRole('button', { name: 'Confirm 2027', exact: true }).click();
+    const reviewedCoverage = page.getByLabel('Reviewed coverage', { exact: true });
+    await reviewedCoverage.selectOption('partial');
     await page.getByRole('dialog', { name: 'Confirm year', exact: true }).getByRole('button', { name: '+ Add reference', exact: true }).click();
     await page.getByRole('dialog', { name: 'Add reference', exact: true }).waitFor();
     await page.getByLabel(/^Source ID/).fill(source.id);
@@ -103,6 +105,15 @@ test('browser generates a year, saves unfinished work, corrects dates and confir
     await page.getByLabel('Public URL', { exact: true }).fill(source.url);
     await page.getByRole('button', { name: 'Add to draft', exact: true }).click();
     await page.getByRole('dialog', { name: 'Confirm year', exact: true }).waitFor();
+    assert.equal(await reviewedCoverage.inputValue(), 'partial');
+    const acknowledgment = page.getByRole('checkbox', { name: /I checked the holidays/ });
+    await acknowledgment.check();
+    await page.getByRole('button', { name: 'Edit reference', exact: true }).click();
+    const referenceEditor = page.getByRole('dialog', { name: 'Edit reference', exact: true });
+    await referenceEditor.getByLabel('Publication title', { exact: true }).fill('Revised test publication');
+    await referenceEditor.getByRole('button', { name: 'Update draft', exact: true }).click();
+    assert.equal(await reviewedCoverage.inputValue(), 'partial');
+    assert.equal(await acknowledgment.isChecked(), false);
     await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
     assert.equal(await page.evaluate(() => document.body.style.overflow), '');
     await navigate(page, 'Calendar');
@@ -265,6 +276,123 @@ test('browser edits, imports, reviews, saves and exports through the actual engi
   finally { await browser.close(); await app.close(); }
 });
 
+test('multi-date Sangkran cards show the bilingual clock only beside the arrival date', { timeout: 90000 }, async () => {
+  const root = resolve('.'), pages = process.env.MANAGER_TEST_MODE === 'pages';
+  const app = pages ? await servePages() : await createApp({ root, dataDirectory: await mkdtemp(join(tmpdir(), 'calendar-arrival-ui-')) });
+  if (!pages) await new Promise(ok => app.server.listen(0, '127.0.0.1', ok));
+  const url = pages ? app.url : `http://127.0.0.1:${app.server.address().port}`;
+  const browser = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN, headless: true } : { channel: 'chrome', headless: true });
+  try {
+    const page = await browser.newPage();
+    const eventId = 'khmer_new_year_1', names = { en: 'Moha Sangkran', km: 'មហាសង្ក្រាន្ត' };
+    const dates = ['2026-04-14', '2026-08-17'];
+    const catalog = {
+      schemaVersion: 4, dataVersion: '0.1.0', sources: [source],
+      events: [{ id: eventId, kind: 'traditional', names, sourceIds: [source.id], rule: { type: 'new_year_first' } }],
+      overrides: [{ eventId, year: 2026, dates, sourceId: source.id, reason: 'Synthetic multi-date correction' }],
+      newYearArrivals: [{
+        year: 2026, status: 'evidenced', localDate: '2026-04-14', localTime: '10:48', role: 'traditional_arrival', grade: 'A',
+        sourceIds: [source.id], zoneStated: true, interpretedZone: 'Asia/Phnom_Penh', retrieved: '2026-04-14',
+      }],
+      holidayCalendars: [{ year: 2026, coverage: 'partial', sourceIds: [source.id], holidays: [
+        { id: 'festival_leave', eventId, dates },
+        { id: 'moved_leave', eventId, names: { en: 'Moved leave', km: 'ថ្ងៃឈប់សម្រាក' }, dates: ['2026-08-18'] },
+      ] }],
+    };
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await page.getByLabel('Import content', { exact: true }).fill(JSON.stringify(catalog));
+    await page.getByRole('button', { name: 'Review import', exact: true }).click();
+    await page.getByRole('button', { name: 'Apply import', exact: true }).click();
+    await page.getByLabel('Selected year').selectOption('2026');
+    const filter = page.getByLabel('Calendar filter', { exact: true });
+    const cards = page.locator('.calendar-list article');
+    for (const kind of ['holiday', 'event']) {
+      await filter.selectOption(kind);
+      const group = cards.filter({ has: page.getByRole('heading', { name: names.en, exact: true }) });
+      assert.equal(await group.locator('.calendar-name > p[lang="km"]').textContent(), names.km);
+      const arrivalLine = group.locator('p').filter({ has: page.locator('time[datetime="2026-04-14"]') });
+      assert.match(await arrivalLine.textContent(), /10:48 AM \(Official time\)/);
+      assert.match(await arrivalLine.locator('[lang="km"]').textContent(), /១០:៤៨/);
+      assert.deepEqual(await group.locator('.calendar-dates time').evaluateAll(nodes => nodes.map(node => node.dateTime)), dates);
+      assert.equal(await group.locator('p time[datetime="2026-08-17"]').count(), 0);
+      assert.equal((await group.textContent()).match(/10:48 AM|១០:៤៨/g)?.length, 2);
+    }
+    await filter.selectOption('holiday');
+    const moved = cards.filter({ has: page.getByRole('heading', { name: 'Moved leave', exact: true }) });
+    assert.equal(await moved.locator('time[datetime="2026-08-18"]').count(), 1);
+    assert.doesNotMatch(await moved.textContent(), /10:48 AM|១០:៤៨/);
+  } finally { await browser.close(); await app.close(); }
+});
+
+test('shared public holiday notes display in both languages and retain their links and questions through editing', { timeout: 90000 }, async () => {
+  const pages = process.env.MANAGER_TEST_MODE === 'pages';
+  const app = pages ? await servePages() : await createApp({ root: resolve('.'), dataDirectory: await mkdtemp(join(tmpdir(), 'calendar-note-ui-')) });
+  if (!pages) await new Promise(ok => app.server.listen(0, '127.0.0.1', ok));
+  const url = pages ? app.url : `http://127.0.0.1:${app.server.address().port}`;
+  const browser = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN, headless: true } : { channel: 'chrome', headless: true });
+  try {
+    const data = JSON.parse(await readFile('data/workspace.json', 'utf8')).data;
+    const noteId = data.holidayCalendars.find(c => c.year === 2020).holidays.find(h => h.id === '2020_khmer_new_year_compensatory_1').noteId;
+    const shared = data.holidayNotes[noteId];
+    const page = await browser.newPage(), errors = [];
+    page.setDefaultTimeout(7000);
+    page.on('pageerror', e => errors.push(String(e)));
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await page.getByLabel('Import content', { exact: true }).fill(JSON.stringify(data));
+    await page.getByRole('button', { name: 'Review import', exact: true }).click();
+    await page.getByRole('checkbox', { name: /I reviewed the replacements/ }).check();
+    await page.getByRole('button', { name: 'Apply import', exact: true }).click();
+    await navigate(page, 'Review & save');
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await navigate(page, 'Calendar');
+    await page.getByLabel('Selected year').selectOption('2020');
+    const filter = page.getByLabel('Calendar filter'), search = page.getByLabel('Search calendar');
+    const cards = page.locator('.calendar-list article');
+    await filter.selectOption('event');
+    await search.fill('2020-04-13');
+    const arrival = cards.filter({ hasText: 'Moha Sankranta' });
+    await arrival.getByRole('heading', { name: /8:48 PM \(Official time\)/ }).waitFor();
+    assert.match(await page.locator('.calendar-list').innerText(), /Leave cancelled/);
+    assert.equal(await arrival.locator('.holiday-note [lang="en"]').textContent(), shared.en);
+    assert.equal(await arrival.locator('.holiday-note [lang="km"]').textContent(), shared.km);
+    await filter.selectOption('holiday');
+    await search.fill('2020_khmer_new_year_compensatory');
+    assert.deepEqual(await cards.locator('.holiday-note [lang="en"]').allTextContents(), Array(5).fill(shared.en));
+    await cards.first().getByRole('button', { name: 'Edit', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Edit holiday' });
+    await dialog.getByText(/linked to 9 holiday rows/).waitFor();
+    assert.equal(await dialog.getByLabel('Khmer Ask AI question (optional)').inputValue(), shared.question.km);
+    const updated = 'Edited public note for all nine rows.';
+    await dialog.getByLabel('English public note').fill(updated);
+    await dialog.getByRole('button', { name: 'Update draft' }).click();
+    assert.deepEqual(await cards.locator('.holiday-note [lang="en"]').allTextContents(), Array(5).fill(updated));
+    await navigate(page, 'Review & save');
+    await page.getByText(/^Inspect \d+ changes$/).click();
+    await page.locator('.change-list summary').filter({ hasText: noteId }).getByText(/affects 9/).waitFor();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await page.getByText('Saved · revision 2', { exact: true }).waitFor();
+    await page.reload();
+    await page.getByLabel('Selected year').selectOption('2020');
+    await search.fill('2020_khmer_new_year_compensatory_2');
+    await cards.getByRole('button', { name: 'Edit', exact: true }).click();
+    assert.equal(await dialog.getByLabel('Holiday note', { exact: true }).inputValue(), noteId);
+    assert.equal(await dialog.getByLabel('English public note').inputValue(), updated);
+    assert.equal(await dialog.getByLabel('Khmer public note').inputValue(), shared.km);
+    assert.equal(await dialog.getByLabel('English Ask AI question (optional)').inputValue(), shared.question.en);
+    await dialog.getByLabel('Holiday note', { exact: true }).selectOption(':new');
+    await dialog.getByLabel('Shared note ID').fill('test-new-shared-note');
+    await dialog.getByLabel('English public note').fill('New shared note.');
+    await dialog.getByLabel('Khmer public note').fill('កំណត់សម្គាល់ថ្មី។');
+    await dialog.getByRole('button', { name: 'Update draft' }).click();
+    await cards.getByText('New shared note.', { exact: true }).waitFor();
+    await search.fill('2020_khmer_new_year_compensatory_1');
+    await cards.getByText(updated, { exact: true }).waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); await app.close(); }
+});
+
 test('browser refuses non-empty v2 eventCalendars upgrade, upgrades clean v3 catalogs, and pins holiday titles across event renames', { timeout: 90000 }, async () => {
   const root = resolve('.'), pages = process.env.MANAGER_TEST_MODE === 'pages';
   const app = pages ? await servePages() : await createApp({ root, dataDirectory: await mkdtemp(join(tmpdir(), 'calendar-v4-ui-test-')) });
@@ -323,6 +451,24 @@ test('browser refuses non-empty v2 eventCalendars upgrade, upgrades clean v3 cat
     assert.equal(await page.locator('.calendar-list article').count(), 1);
     await page.getByRole('heading', { name: 'Victory Day · 47th', exact: true }).waitFor();
 
+    // Events filter still exposes merged events, and merged holiday cards offer 1-click Edit event
+    await page.getByLabel('Calendar filter', { exact: true }).selectOption('event');
+    assert.equal(await page.locator('.calendar-list article').count(), 1);
+    await page.getByLabel('Calendar filter', { exact: true }).selectOption('all');
+    await page.locator('.calendar-list article').first().getByRole('button', { name: 'Edit event', exact: true }).click();
+    const editEventDialog = page.getByRole('dialog', { name: 'Edit event', exact: true });
+    await editEventDialog.waitFor();
+    await openSection(page, 'Change dates for a specific year');
+    await editEventDialog.getByRole('button', { name: 'Change 2026 dates', exact: true }).waitFor();
+    await editEventDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+    // Unlinking a linked {anniversary} holiday expands resolved titles so save/reload succeeds
+    await page.locator('.calendar-list article').first().getByRole('button', { name: 'Edit', exact: true }).click();
+    await openSection(page, 'Sources & other details');
+    await page.getByLabel('Linked event (optional)', { exact: true }).selectOption('');
+    assert.equal(await page.getByLabel('English name', { exact: true }).inputValue(), 'Victory Day · 47th');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+
     // 3. Explicit pin: uncheck inherit toggle on 2026 (leaving 2025 inheriting), save, reload, then rename event
     await page.locator('.calendar-list article').first().getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByRole('checkbox', { name: 'Inherit title from linked event', exact: true }).uncheck();
@@ -342,10 +488,11 @@ test('browser refuses non-empty v2 eventCalendars upgrade, upgrades clean v3 cat
     await page.locator('.calendar-list article').first().getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByText(/affects 1 inheriting official holiday rows/).waitFor();
     await page.getByLabel('English name', { exact: true }).fill('Renamed Victory · {anniversary}');
+    await page.getByLabel('Khmer name', { exact: true }).fill('ឈ្មោះថ្មី · {anniversary}');
     await page.getByRole('button', { name: 'Update draft', exact: true }).click();
     await navigate(page, 'Review & save');
     await openSection(page, 'Inspect 1 changes');
-    await page.getByText(/affects 1 official holiday rows/).waitFor();
+    await page.getByText(/affects 1 official holiday row\b/).waitFor();
     await page.getByRole('button', { name: 'Save changes', exact: true }).click();
     await page.getByText('Saved · revision 2', { exact: true }).waitFor();
 
@@ -357,6 +504,34 @@ test('browser refuses non-empty v2 eventCalendars upgrade, upgrades clean v3 cat
     assert.equal(exported.eventCalendars, undefined);
     assert.equal(exported.holidayCalendars.find(c => c.year === 2025).holidays[0].names, undefined);
     assert.deepEqual(exported.holidayCalendars.find(c => c.year === 2026).holidays[0].names, { en: 'Victory Day · {anniversary}', km: 'ទិវាជ័យជម្នះ · {anniversary}' });
+
+    // 4. Unlink pinned {anniversary} holiday, save & reload, and verify single-result cancellation note visibility
+    await navigate(page, 'Calendar');
+    await page.getByLabel('Selected year').selectOption('2026');
+    await page.locator('.calendar-list article').first().getByRole('button', { name: 'Edit', exact: true }).click();
+    await openSection(page, 'Sources & other details');
+    await page.getByLabel('Linked event (optional)', { exact: true }).selectOption('');
+    assert.equal(await page.getByLabel('English name', { exact: true }).inputValue(), 'Victory Day · 47th');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.locator('.calendar-list article').first().getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Inherit title from linked event', exact: true }).check();
+    await openSection(page, 'Sources & other details');
+    await page.getByLabel('Linked event (optional)', { exact: true }).selectOption('');
+    assert.equal(await page.getByLabel('English name', { exact: true }).inputValue(), 'Renamed Victory · 47th');
+    assert.equal(await page.getByLabel('Khmer name', { exact: true }).inputValue(), 'ឈ្មោះថ្មី · ៤៧');
+    await page.getByLabel('Status', { exact: true }).selectOption('cancelled');
+    await page.getByLabel('Amendment / cancellation note', { exact: true }).fill('Cancelled holiday note stays visible');
+    await page.getByRole('button', { name: 'Update draft', exact: true }).click();
+    await navigate(page, 'Review & save');
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await page.getByText('Saved · revision 3', { exact: true }).waitFor();
+    await page.reload();
+    await page.getByLabel('Selected year').selectOption('2026');
+    await page.getByLabel('Search calendar', { exact: true }).fill('2026-01-07');
+    const independentHoliday = page.locator('.calendar-list article.cancelled');
+    await independentHoliday.getByRole('heading', { name: 'Renamed Victory · 47th', exact: true }).waitFor();
+    assert.equal(await independentHoliday.locator('[lang="km"]').textContent(), 'ឈ្មោះថ្មី · ៤៧');
+    await page.getByText('Cancelled holiday note stays visible').waitFor();
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await app.close(); }
 });
