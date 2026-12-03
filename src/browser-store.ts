@@ -50,7 +50,7 @@ export function validateBackup(input: unknown): WorkspaceBackup {
   const seen = new Set<string>();
   for (const input of value.exports) {
     const item = object(input, 'export record', ['schemaVersion', 'dataVersion', 'engineVersion', 'file', 'sha256', 'bytes']);
-    if (![1, 2, 3].includes(item.schemaVersion) || typeof item.dataVersion !== 'string' || typeof item.engineVersion !== 'string' || typeof item.file !== 'string' || !/^[a-f0-9]{64}$/.test(item.sha256) || !Number.isSafeInteger(item.bytes) || item.bytes < 0 || seen.has(item.dataVersion)) throw new Error('Invalid or duplicate export record in workspace backup');
+    if (![1, 2, 3, 4].includes(item.schemaVersion) || typeof item.dataVersion !== 'string' || typeof item.engineVersion !== 'string' || typeof item.file !== 'string' || !/^[a-f0-9]{64}$/.test(item.sha256) || !Number.isSafeInteger(item.bytes) || item.bytes < 0 || seen.has(item.dataVersion)) throw new Error('Invalid or duplicate export record in workspace backup');
     seen.add(item.dataVersion);
   }
   return { format: 'khmer-calendar-manager', schemaVersion: 1, workspace: validateWorkspace(value.workspace), exports: value.exports };

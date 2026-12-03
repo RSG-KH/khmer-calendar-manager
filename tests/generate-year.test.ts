@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { confirmYear, generateYear } from '../src/generate-year.ts';
-import { emptyCatalog, publicationIssues, validateCatalog } from '../src/model.ts';
+import { emptyCatalog, holidayStatus, publicationIssues, validateCatalog } from '../src/model.ts';
 import { preview } from '../src/preview.ts';
 import { exportContent, validateWorkspace } from '../src/workspace.ts';
 import { source } from './fixtures.ts';
@@ -17,7 +18,7 @@ test('2026 draft matches published LRC dates but remains unconfirmed', () => {
     coronation: ['10-29'], independence: ['11-09'], water: ['11-23', '11-24', '11-25'], peace: ['12-29'],
   };
   assert.deepEqual(Object.fromEntries(calendar.holidays.map(h => [h.id, h.dates])), Object.fromEntries(Object.entries(expected).map(([id, dates]) => [id, dates.map(d => `2026-${d}`)])));
-  assert.ok(calendar.holidays.every(h => h.status === 'draft' && !h.sourceIds.length));
+  assert.ok(calendar.holidays.every(h => h.status === 'draft' && !(h.sourceIds?.length)));
   assert.equal(data.sources.length, 0);
   assert.ok(preview(data, 2026).rows.every(r => r.kind === 'draft' && r.basis === 'Awaiting review'));
   assert.throws(() => exportContent(data), /before exporting/);
@@ -47,14 +48,17 @@ test('review retains developer corrections, additions and removals; only governm
   const confirmed = confirmYear(draft, 2027, source.id, 'complete');
   assert.ok(draft.holidayCalendars[0].holidays.every(h => h.status === 'draft'));
   assert.deepEqual(publicationIssues(confirmed), []);
-  const exported = JSON.parse(exportContent(confirmed).content).holidayCalendars[0];
+  const exportedRoot = JSON.parse(exportContent(confirmed).content);
+  const exported = exportedRoot.holidayCalendars[0];
+  assert.equal(exportedRoot.schemaVersion, 4);
   assert.equal(exported.coverage, 'complete');
-  assert.ok(exported.holidays.every((h: any) => h.status === 'active' && h.sourceIds.includes(source.id)));
+  assert.ok(exported.holidays.every((h: any) => h.status === undefined && h.sourceIds === undefined));
+  assert.ok(exported.sourceIds.includes(source.id));
   assert.deepEqual(exported.holidays.find((h: any) => h.id === 'khmer-new-year').dates, ['2027-04-15']);
   assert.ok(exported.holidays.some((h: any) => h.id === 'test-extra'));
   assert.ok(!exported.holidays.some((h: any) => h.id === 'water'));
-  confirmed.holidayCalendars[0].holidays[0].sourceIds = [];
-  assert.throws(() => validateCatalog(confirmed), /at least one source/);
+  confirmed.holidayCalendars[0].sourceIds = [];
+  assert.throws(() => validateCatalog(confirmed), /at least one/);
 });
 
 test('confirming drafts preserves previously reviewed and cancelled records', () => {
@@ -64,7 +68,21 @@ test('confirming drafts preserves previously reviewed and cancelled records', ()
   c.holidays[0].status = 'cancelled'; c.holidays[0].sourceIds = [source.id]; c.holidays[0].note = 'Synthetic cancellation';
   c.holidays[1].status = 'active'; c.holidays[1].sourceIds = [source.id];
   const reviewed = confirmYear(data, 2027, 'test-amendment', 'partial').holidayCalendars[0];
-  assert.deepEqual(reviewed.holidays.slice(0, 2), c.holidays.slice(0, 2));
+  assert.equal(reviewed.holidays[0].status, 'cancelled');
+  assert.deepEqual(reviewed.holidays[0].sourceIds, [source.id]);
+  assert.equal(reviewed.holidays[1].status, undefined);
+  assert.deepEqual(reviewed.holidays[1].sourceIds, [source.id]);
   assert.equal(reviewed.coverage, 'partial');
-  assert.deepEqual(reviewed.sourceIds, [source.id, 'test-amendment']);
+  assert.deepEqual(reviewed.sourceIds, ['test-amendment', source.id]);
+});
+
+test('generating 2028 from the v4 catalog links per-day holidays and keeps Pchum noteId and inherited names', async () => {
+  const ws = validateWorkspace(JSON.parse(await readFile(new URL('../data/workspace.json', import.meta.url), 'utf8')));
+  const generated = generateYear(ws.data, 2028);
+  const y2028 = generated.holidayCalendars.find(c => c.year === 2028)!;
+  assert.equal(y2028.holidays.length, 23); // 2028 has 4-day Khmer New Year (two middle days)
+  assert.ok(y2028.holidays.every(h => holidayStatus(h) === 'draft' && Boolean(h.eventId) && h.names === undefined));
+  assert.ok(y2028.holidays.some(h => h.id === '2028_khmer_new_year_2_1' && h.eventId === 'khmer_new_year_2'));
+  assert.ok(y2028.holidays.some(h => h.id === '2028_khmer_new_year_2_2' && h.eventId === 'khmer_new_year_2'));
+  assert.deepEqual(y2028.holidays.filter(h => h.noteId === 'pchum').map(h => h.eventId).sort(), ['ben_14', 'pchum_ben_festival', 'post_pchum_ben_festival']);
 });

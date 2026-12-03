@@ -137,10 +137,13 @@ test('browser generates a year, saves unfinished work, corrects dates and confir
     await page.getByRole('button', { name: 'Prepare export', exact: true }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download data JSON', exact: true }).click()]);
     const data = JSON.parse(await readFile(await download.path(), 'utf8')), holidays = data.holidayCalendars[0].holidays;
+    assert.equal(data.schemaVersion, 4);
+    assert.equal(data.eventCalendars, undefined);
     assert.deepEqual(holidays.find(h => h.id === 'khmer-new-year').dates, ['2027-04-15', '2027-04-16', '2027-04-17']);
     assert.ok(!holidays.some(h => h.id === 'water'));
     assert.ok(holidays.some(h => h.id === 'test-extra'));
-    assert.ok(holidays.every(h => h.status === 'active' && h.sourceIds.includes(source.id)));
+    assert.ok(data.holidayCalendars[0].sourceIds.includes(source.id));
+    assert.ok(holidays.every(h => h.status === undefined && h.sourceIds === undefined));
     assert.deepEqual(errors, []);
   } finally { await browser.close(); if (pages) await app.close(); else await new Promise(ok => app.server.close(ok)); }
 });
@@ -235,6 +238,10 @@ test('browser edits, imports, reviews, saves and exports through the actual engi
     const bytes = await readFile(join(output, 'data.json')), exported = JSON.parse(bytes.toString());
     const manifest = JSON.parse(await readFile(join(output, 'manifest.json'), 'utf8'));
     assert.equal(manifest.sha256, createHash('sha256').update(bytes).digest('hex'));
+    assert.equal(exported.schemaVersion, 4);
+    assert.equal(exported.eventCalendars, undefined);
+    assert.ok(!exported.events.some(e => e.rule && 'id' in e.rule));
+    assert.ok(!exported.events.some(e => 'description' in e));
     assert.equal(exported.events.find(e => e.id === 'test-history').originalDate, '1920-09-24');
     assert.equal(exported.overrides.length, 1);
     assert.equal(exported.holidayCalendars[0].holidays[0].dates[0], '2026-07-31');
@@ -258,9 +265,9 @@ test('browser edits, imports, reviews, saves and exports through the actual engi
   finally { await browser.close(); await app.close(); }
 });
 
-test('browser imports and exports the complete migrated Android catalog', { timeout: 90000 }, async () => {
+test('browser refuses non-empty v2 eventCalendars upgrade, upgrades clean v3 catalogs, and pins holiday titles across event renames', { timeout: 90000 }, async () => {
   const root = resolve('.'), pages = process.env.MANAGER_TEST_MODE === 'pages';
-  const app = pages ? await servePages() : await createApp({ root, dataDirectory: await mkdtemp(join(tmpdir(), 'calendar-migration-test-')) });
+  const app = pages ? await servePages() : await createApp({ root, dataDirectory: await mkdtemp(join(tmpdir(), 'calendar-v4-ui-test-')) });
   if (!pages) await new Promise(ok => app.server.listen(0, '127.0.0.1', ok));
   const url = pages ? app.url : `http://127.0.0.1:${app.server.address().port}`;
   const browser = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN, headless: true } : { channel: 'chrome', headless: true });
@@ -268,29 +275,88 @@ test('browser imports and exports the complete migrated Android catalog', { time
   page.setDefaultTimeout(15000); const errors = []; page.on('pageerror', error => errors.push(String(error)));
   try {
     await page.goto(url);
+    // 1. Refuses v2 archive with non-empty eventCalendars instead of silently dropping 3,246 records
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     await page.getByLabel('Choose file', { exact: true }).setInputFiles('data/migrations/android-archive-and-rules.json');
+    await page.getByRole('button', { name: 'Review import', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Import data', exact: true }).getByRole('alert').filter({ hasText: 'recorded event calendars' }).waitFor();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+    // 2. Upgrades a clean empty-eventCalendars v3 catalog with both inheriting and pinned holidays
+    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    const v3Catalog = {
+      schemaVersion: 3, dataVersion: '0.5.9', eventCalendars: [], newYearArrivals: [], overrides: [],
+      sources: [source],
+      events: [{
+        id: 'victory_over_genocide', kind: 'observance', anniversaryBase: 1979,
+        names: { en: 'Victory Day · {anniversary}', km: 'ទិវាជ័យជម្នះ · {anniversary}' },
+        sourceIds: [source.id],
+        rule: { id: 'victory_over_genocide', type: 'solar', month: 1, day: 7, offset: 0, duration: 1, fromYear: 1980, throughYear: 2200 },
+      }],
+      holidayCalendars: [
+        {
+          year: 2025, coverage: 'complete', sourceIds: [source.id],
+          holidays: [{
+            id: '2025_victory_over_genocide', eventId: 'victory_over_genocide',
+            names: { en: 'Victory Day · {anniversary}', km: 'ទិវាជ័យជម្នះ · {anniversary}' },
+            dates: ['2025-01-07'], status: 'active', sourceIds: [source.id],
+          }],
+        },
+        {
+          year: 2026, coverage: 'complete', sourceIds: [source.id],
+          holidays: [{
+            id: '2026_victory_over_genocide', eventId: 'victory_over_genocide',
+            names: { en: 'Victory Day · {anniversary}', km: 'ទិវាជ័យជម្នះ · {anniversary}' },
+            dates: ['2026-01-07'], status: 'active', sourceIds: [source.id],
+          }],
+        },
+      ],
+    };
+    await page.getByLabel('Import content', { exact: true }).fill(JSON.stringify(v3Catalog));
     await page.getByRole('button', { name: 'Review import', exact: true }).click();
     await page.getByText('Full catalog replacement', { exact: true }).waitFor();
     await page.getByRole('checkbox', { name: /I reviewed the replacements/ }).check();
     await page.getByRole('button', { name: 'Apply import', exact: true }).click();
-    assert.match(await page.locator('.list-count').textContent(), /^113 records/);
-    await page.getByLabel('Search calendar', { exact: true }).fill('Chinese New Year');
-    assert.equal(await page.getByRole('heading', { name: 'Chinese New Year', exact: true }).count(), 3);
-    await page.getByLabel('Search calendar', { exact: true }).fill('');
-    await page.getByLabel('Selected year').selectOption('2031');
-    await page.locator('.list-count').filter({ hasText: 'Calculated event' }).waitFor();
+
+    await page.getByLabel('Selected year').selectOption('2026');
+    // Only 1 record in 2026 (no duplicate "No dates in 2026" event row) and formatted anniversary title
+    assert.equal(await page.locator('.calendar-list article').count(), 1);
+    await page.getByRole('heading', { name: 'Victory Day · 47th', exact: true }).waitFor();
+
+    // 3. Explicit pin: uncheck inherit toggle on 2026 (leaving 2025 inheriting), save, reload, then rename event
+    await page.locator('.calendar-list article').first().getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Inherit title from linked event', exact: true }).uncheck();
+    await page.getByRole('button', { name: 'Update draft', exact: true }).click();
     await navigate(page, 'Review & save');
+    await page.getByLabel('Change note', { exact: true }).fill('Pin 2026 holiday title');
     await page.getByRole('button', { name: 'Save changes', exact: true }).click();
     await page.getByText('Saved · revision 1', { exact: true }).waitFor();
+    await page.reload();
+    await page.getByLabel('Selected year').selectOption('2026');
+    await page.locator('.calendar-list article').first().getByRole('button', { name: 'Edit', exact: true }).click();
+    assert.equal(await page.getByRole('checkbox', { name: 'Inherit title from linked event', exact: true }).isChecked(), false);
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+    // Rename linked event in an uncovered year (2030) and verify Review impact message + pinned vs inherited split
+    await page.getByLabel('Selected year').selectOption('2030');
+    await page.locator('.calendar-list article').first().getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByText(/affects 1 inheriting official holiday rows/).waitFor();
+    await page.getByLabel('English name', { exact: true }).fill('Renamed Victory · {anniversary}');
+    await page.getByRole('button', { name: 'Update draft', exact: true }).click();
+    await navigate(page, 'Review & save');
+    await openSection(page, 'Inspect 1 changes');
+    await page.getByText(/affects 1 official holiday rows/).waitFor();
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await page.getByText('Saved · revision 2', { exact: true }).waitFor();
+
     await navigate(page, 'Export');
     await page.getByRole('button', { name: 'Prepare export', exact: true }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download data JSON', exact: true }).click()]);
     const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
-    assert.equal(exported.schemaVersion, 2);
-    assert.equal(exported.events.length, 100);
-    assert.equal(exported.eventCalendars.length, 31);
-    assert.equal(exported.eventCalendars.flatMap(calendar => calendar.events).length, 3246);
+    assert.equal(exported.schemaVersion, 4);
+    assert.equal(exported.eventCalendars, undefined);
+    assert.equal(exported.holidayCalendars.find(c => c.year === 2025).holidays[0].names, undefined);
+    assert.deepEqual(exported.holidayCalendars.find(c => c.year === 2026).holidays[0].names, { en: 'Victory Day · {anniversary}', km: 'ទិវាជ័យជម្នះ · {anniversary}' });
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await app.close(); }
 });

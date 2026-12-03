@@ -1,4 +1,4 @@
-# Data format — version 3
+# Data format — version 4
 
 The manager owns the catalog schema. Recurrence configurations use the engine's public rule contract. Unknown fields, duplicate IDs/dates, invalid dates and missing source references are rejected.
 
@@ -8,37 +8,41 @@ The manager owns the catalog schema. Recurrence configurations use the engine's 
 
 ```json
 {
-  "schemaVersion": 3,
-  "dataVersion": "0.5.2",
+  "schemaVersion": 4,
+  "dataVersion": "0.6.0",
   "sources": [],
   "events": [],
-  "eventCalendars": [],
   "holidayCalendars": [],
+  "holidayNotes": {},
   "overrides": [],
   "newYearArrivals": []
 }
 ```
 
-Schema version 3 adds the `newYearArrivals` evidence section; version 2 catalogs remain valid without it, and version 1 catalogs upgrade in memory as before. A version 2 catalog carrying the arrival section is rejected — move it to version 3.
+Schema version 4 streamlines the catalog while preserving every fact losslessly:
+- Omits `rule.id` (the outer `event.id` identifies every rule) and engine defaults (`offset: 0`, `duration: 1`, `fromYear: 1800`, `throughYear: 2200`, `monthPolicy: "exact"` on lunar rules). `chinese_festival` rules keep `monthPolicy` explicit (`"cn-reference-utc8"` or `"archive-v1"`).
+- Retires `eventCalendars` and `Event.description` from Schema v4 workspaces and exports (legacy v1–v3 catalogs with empty `eventCalendars` and blank descriptions upgrade cleanly to v4; non-empty `eventCalendars` or non-blank descriptions remain valid in legacy v2/v3 mode but are refused rather than silently dropped on v4 upgrade).
+- Supports sparse `Holiday` entries (`names`, `status`, and `sourceIds` default to linked event names, `"active"`, and parent `HolidayCalendar.sourceIds` respectively), shared `holidayNotes` keyed by `noteId`, and `Source.referenceKm` for Khmer decree citations.
+- Omits arrival fields derivable from `localTime` (`minuteOfDay`, `second`, `precision`) and default `interpretedOffset` (`"+07:00"` for `"Asia/Phnom_Penh"`).
 
 IDs use lowercase letters, digits, hyphens, underscores or dots, start with a letter/digit, and are at most 80 characters. Dates use `YYYY-MM-DD`. Official calendar years and calculation previews support 1800–2200; original historical dates and explicit records can use Gregorian years 1–9999.
 
 | Record | Fields |
 | --- | --- |
-| Source | `id`, `title`, `publisher`, `kind`; optional `url`, `reference`, `publishedOn`, `notes` |
-| Event | `id`, `kind`, `names`, `sourceIds`; either `dates` or `rule`; optional `description`, `originalDate`, `anniversaryBase` |
-| Recorded-event calendar | `year`, `coverage`, `sourceIds`, `events` |
-| Recorded occurrence | `id`, `date`, `kind`, `names`, `sourceIds`; optional `eventId` linking a recurrence definition |
+| Source | `id`, `title`, `publisher`, `kind`; optional `url`, `reference`, `referenceKm`, `publishedOn`, `notes` (non-empty when present) |
+| Event | `id`, `kind`, `names`, `sourceIds`; either `dates` or `rule`; optional `originalDate`, `anniversaryBase` (`description` retired at v4) |
+| Recorded-event calendar (v2/v3 only) | `year`, `coverage`, `sourceIds`, `events` |
+| Recorded occurrence (v2/v3 only) | `id`, `date`, `kind`, `names`, `sourceIds`; optional `eventId` linking a recurrence definition |
 | Yearly calendar | `year`, `coverage`, `sourceIds`, `holidays` |
-| Holiday | `id`, `names`, `dates`, `status`, `sourceIds`; optional `eventId`, `note` |
+| Holiday | `id`, `dates`; optional `eventId`, `names` (required when `eventId` omitted; explicit = pinned title), `status` (defaults `"active"`), `sourceIds` (defaults to parent `calendar.sourceIds`), `note` or `noteId` |
 | Correction | `eventId`, `year`, `dates`, `sourceId`, `reason` |
-| New Year arrival (v3) | `year`, `status`, `sourceIds`, `zoneStated`, `interpretedZone`, `retrieved`; optional `interpretedOffset`, `zoneBasis`, `sourceConflictNote` |
-| New Year arrival, evidenced | adds `localDate`, `localTime`, `minuteOfDay`, `second`, `precision`, `role`, `grade` |
-| New Year arrival, disputed | adds `disputeReason`, `claims`; claim fields are `localDate`, `localTime`, `precision`, `sourceIds`, optional `role` |
+| New Year arrival (v3/v4) | `year`, `status`, `sourceIds`, `zoneStated`, `interpretedZone`, `retrieved`; optional `interpretedOffset` (omitted when `"+07:00"` on `"Asia/Phnom_Penh"`), `zoneBasis`, `sourceConflictNote` |
+| New Year arrival, evidenced | adds `localDate`, `localTime`, `role`, `grade` (`minuteOfDay`, `second`, `precision` required in v3; derived from `localTime` in v4) |
+| New Year arrival, disputed | adds `disputeReason`, `claims`; claim fields are `localDate`, `localTime`, `sourceIds`, optional `role` (`precision` required in v3; derived from `localTime` in v4) |
 
 Names and descriptions are objects with `en` and `km` strings. Draft names require at least one language; exports require both names. Description text is optional. Source kinds are `government`, `calendar`, `historical` or `other`; a source needs a URL or document reference. URLs are HTTP(S); source records are not fetched or automatically authenticated.
 
-Event kinds are `traditional`, `historical` or `observance`. Historical events require `originalDate`. An event has either a non-empty array of explicit dates, or an engine rule with the same ID. Annual commemorations must not start before the original historical event; preview dates before the original date are excluded, including earlier days in its first year.
+Event kinds are `traditional`, `historical` or `observance`. Historical events require `originalDate`. An event has either a non-empty array of explicit dates, or an engine rule identified by the event's outer `id` (schema version 4 omits `id` inside `rule`; schema versions 1–3 carry `rule.id === event.id`). Annual commemorations must not start before the original historical event; preview dates before the original date are excluded, including earlier days in its first year.
 
 `anniversaryBase` is available only on a recurring event whose English or Khmer name contains `{anniversary}`; by convention **both** names carry it (English as a ` · {anniversary}` suffix, Khmer as a ` ខួបលើកទី{anniversary}` suffix). Official holiday entries linked to such an event via `eventId` follow the same English convention; their Khmer side carries the placeholder or, for years captured from printed sub-decrees (2025–2026), the baked count. Preview and consumer output replace the placeholder with `year - anniversaryBase`, using Khmer numerals in the Khmer name and an English ordinal (1st/2nd/3rd/…/11th–13th/21st/…) in the English name, e.g. `Victory Over Genocide Day · 47th` for base 1979 in 2026. By convention the rule's `fromYear` is `anniversaryBase + 1` (the first ខួប), while a companion date-backed milestone event carries the original historical date so the base year never renders an awkward "0th" anniversary.
 
@@ -58,15 +62,15 @@ Schema version 2 supports recorded event calendars (`eventCalendars`) to preserv
 For lightweight runtime consumption in downstream applications (Android and PWA), the canonical catalog in `data/workspace.json` streamlines this model:
 - All 9 traditional Chinese festivals (Chinese New Year, Lantern/Spirit Parade, Qingming, Zongzi, Ghost Festival, Mid-Autumn, Winter Solstice, etc.) are computed dynamically across 1900–2100 via `chinese_festival` recurrence rules (`monthPolicy: "cn-reference-utc8"`). Three explicit `overrides` document historical published archive parity for Qingming (2009, 2029) and Zongzi (2013).
 - Remaining non-rule events (27 UNESCO/historical milestones, including the 10 pre-2000 origin dates such as Victory Day 1979-01-07 and Independence 1953-11-09, plus the 1984 Day of Hatred) are modeled directly as first-class `Event` records in `events` with explicit `dates: ["YYYY-MM-DD", ...]`.
-- Consequently, `eventCalendars` is kept empty (`[]`), dropping the uncompressed JSON export bundle down to ~131 KB and eliminating the need for client apps to implement archive-versus-rule precedence logic.
-- Schema-v1 and v2 catalogs are accepted and upgraded in memory. New exports use schema version 3 (which added the `newYearArrivals` catalog section).
+- Consequently, `eventCalendars` is omitted completely in Schema v4 (`125,399` B uncompressed export at `0.6.0`), eliminating client archive-versus-rule precedence logic.
+- Legacy schema-v1, v2, and v3 catalogs remain validated cleanly on read; upgrades to v4 require empty `eventCalendars` and blank/absent `Event.description`.
 
 ### Standardized official holiday calendars
 Official holiday calendars (`holidayCalendars`) across all confirmed years (2016–2027) are standardized as individual per-day entries (283 total off-days across 12 consecutive years):
 - **Single-Day Scope**: Each entry covers exactly one off-day date (`dates: ["YYYY-MM-DD"]`).
 - **Explicit `eventId`**: Every holiday entry provides an `eventId` referencing its canonical recurrence rule in `events` (e.g. `khmer_new_year_1`, `pchum_ben_festival`, `water_festival`, `new_year_day`), allowing client apps (Android, PWA) to unambiguously match official leave to calculated observances with zero duplicate rendering.
-- **Day-Specific Names**: Multi-day holidays carry their traditional day-specific titles (e.g. Khmer New Year Days 1–3: *Moha Sankranta*, *Veareak Vanabat*, *Veareak Laeung Sak*). The three Pchum Ben leave days follow the same convention: *Ben 14* (១៤ រោច), *Pchum Ben Festival* (១៥ រោច) and *Post Pchum Ben Festival* (the travel-bonus day after the festival). The official Anukret lists all three as ពិធីបុណ្យភ្ជុំបិណ្ឌ (Pchum Ben Festival) — the per-day titles are deliberate display labels recorded in each entry's ; do not override them back to the single sub-decree title.
-- **Clean Citations**: Government decrees provide their official Khmer decree titles in source `notes` and English document references in `reference`, prefixed with the document symbol `📜 ` and citing the signatory Prime Minister (PM Hun Sen for 2016–2024; PM Hun Manet for 2025–2027).
+- **Day-Specific Names**: Multi-day holidays carry their traditional day-specific titles (e.g. Khmer New Year Days 1–3: *Moha Sankranta*, *Veareak Vanabat*, *Veareak Laeung Sak*). The three Pchum Ben leave days follow the same convention: *Ben 14* (១៤ រោច), *Pchum Ben Festival* (១៥ រោច) and *Post Pchum Ben Festival* (the travel-bonus day after the festival). In Schema v4, the common Pchum Ben note is stored once under `holidayNotes.pchum` and referenced via `noteId: "pchum"`, while holidays matching their linked event omit `names`.
+- **Clean Citations**: Government sub-decree sources store English references in `reference` and Khmer decree titles in `referenceKm`, prefixed with `📜 ` and citing the signatory Prime Minister (PM Hun Sen for 2016–2024; PM Hun Manet for 2025–2027), leaving `notes` strictly for editorial/research notes.
 
 #### Verified Royal Government Sub-Decrees (2016–2027)
 
@@ -87,22 +91,21 @@ Official holiday calendars (`holidayCalendars`) across all confirmed years (2016
 
 An official holiday requires government sources, dates within its calendar year, and `status: "active"` or `"cancelled"`. A cancelled holiday retains its dates and requires an explanatory `note`. Linking an `eventId` is optional and does not turn calculated dates into official leave.
 
-## Event knowledge companion
+## Event knowledge companion (`formatVersion: 2`)
 
-`data/knowledge.json` is a curated bilingual knowledge dataset maintained alongside the catalog — one entry per catalog event, keyed by catalog event id. It is a manager-side companion (not part of the app export bundle); publishing it to consumers is a separate decision.
+`data/knowledge.json` (`formatVersion: 2`) is a curated bilingual knowledge dataset maintained alongside the catalog — one entry per catalog event, keyed by catalog event `id`. Format v2 strips redundant `name_km` and `name_en` titles, leaving consumer apps to read display titles directly from the catalog.
 
 ```json
 {
+  "formatVersion": 2,
   "provenance": {
     "note": "Knowledge checked and written by Gemini 3.8 Flash Extended and GPT5.6 Sol High on 2026-09-22.",
-    "catalogDataVersion": "0.5.2"
+    "catalogDataVersion": "0.6.0"
   },
   "entries": [
     {
       "id": "victory_over_genocide",
       "category": "national_history",
-      "name_km": "ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍",
-      "name_en": "Victory Over Genocide Day",
       "summary_km": "…",
       "summary_en": "…"
     }
@@ -112,8 +115,8 @@ An official holiday requires government sources, dates within its calendar year,
 
 - `provenance.note` credits the research models and date; `provenance.catalogDataVersion` records the catalog revision the ids were verified against (informational — the id-coverage test is the binding guard).
 - `category` is one of `global_observance`, `national_history`, `cultural`, `royal`, `unesco`, `lunar_buddhist`, `milestone` and may cut across rule types (a UNESCO rule and its static milestone share different categories).
-- Names are display variants; they never join by text — the id is the only join key.
-- `tests/knowledge.test.ts` validates the lockstep: provenance present, unique catalog ids, one entry per catalog event in both directions, and no empty fields. Adding or removing a catalog event fails the suite until the knowledge file matches in the same change.
+- Entries join strictly by catalog `id`; event titles live in the catalog rather than in `knowledge.json`.
+- `tests/knowledge.test.ts` validates the lockstep: provenance present, unique catalog ids, one entry per catalog event in both directions, and no empty or unexpected fields. Adding or removing a catalog event fails the suite until the knowledge file matches in the same change.
 
 ## New Year arrival evidence (schema v3)
 
@@ -124,9 +127,9 @@ An official holiday requires government sources, dates within its calendar year,
   - **2020**: Confirmed as **13 April 2020 at 20:48** by TVK official announcement, resolving a diaspora printed calendar typo that printed 14 April with an invalid weekday and corroborating the engine's 13 April festival start.
   - **2024**: Confirmed as **13 April 2024 at 22:17:24** by TVK official broadcast, resolving the dispute between the 22:24 traditional lattice calculation and 22:17 ceremony schedule.
   - **2015**: Corrected to **14:01** per the primary Khmer broadcast announcement (superseding the secondary 14:02 transcription).
-- Consumers apply their own grade policy or display the evidenced record where available (12 of the 19 years match the engine's traditional 24-minute lattice calculation to the exact minute: 1997, 2010, 2016–2023, 2025, 2026). A year without an admissible record shows no arrival time — there is **no formula fallback** from the engine's estimate, whose minutes lie on a 24-minute lattice and disagree with off-lattice publications by 1–24 minutes.
+- Consumers display the evidenced record where available (12 of the 19 years match the engine's traditional 24-minute lattice calculation to the exact minute: 1997, 2010, 2016–2023, 2025, 2026), and fall back to the engine's `arrivalEstimate` clearly labelled `(Estimated time)` / `(ម៉ោងប៉ាន់ស្មាន)` for years with no evidenced record. Disputed years carry structured `claims` for research review and must be skipped safely when resolving official arrival times.
 
-Arrival records are evidence, not holidays: they never enter `holidayCalendars`, carry no leave implications, and clock times must not be embedded in event or holiday names — client applications (Android, PWA) format the arrival time directly in the Moha Sangkran title/header, pairing the 12-hour clock with native period descriptors (`ព្រឹក`, `រសៀល`, `ល្ងាច`, `យប់`, `រំលងអធ្រាត្រ`) and the suffix `(ផ្លូវការ)` / `(Official)` for evidenced records or `(ប៉ាន់ស្មាន)` / `(Estimated)` for calculated predictions.
+Arrival records are evidence, not holidays: they never enter `holidayCalendars`, carry no leave implications, and clock times must not be embedded in event or holiday names — client applications (Android, PWA) format the arrival time directly in the Moha Sangkran title/header, pairing the 12-hour clock with native period descriptors (`ព្រឹក`, `រសៀល`, `ល្ងាច`, `យប់`, `រំលងអធ្រាត្រ`, `ថ្ងៃត្រង់`) and the suffix `(ម៉ោងផ្លូវការ)` / `(Official time)` for evidenced records or `(ម៉ោងប៉ាន់ស្មាន)` / `(Estimated time)` for estimated predictions.
 
 ## Generate and review a year
 
@@ -193,6 +196,6 @@ example-holiday,Example only,សាកល្បង,2026-07-01,2026-07-02,active,
 
 The data file is the normalized catalog above. Arrays are ordered by stable IDs/year, date and source-ID arrays are sorted, object keys are ordered, and the file ends in one LF newline. History and backups are omitted. The file contains rule definitions and necessary explicit records; recurring date occurrences are calculated by the consumer's engine.
 
-The separate manifest records `schemaVersion` (matching the catalog: 3 since the arrival section), `dataVersion`, `engineVersion`, `file`, `sha256` and `bytes`. Its checksum covers the **exact UTF-8 data-file bytes**, including the final newline. Consumers should verify the checksum and supported schema/engine version before adoption. A checksum identifies content; it does not certify the publication's authenticity.
+The separate manifest records `schemaVersion` (matching the catalog: 4 since redundant inner `rule.id` was omitted; 3 added the arrival section), `dataVersion`, `engineVersion`, `file`, `sha256` and `bytes`. Its checksum covers the **exact UTF-8 data-file bytes**, including the final newline. Consumers should verify the checksum and supported schema/engine version before adoption. A checksum identifies content; it does not certify the publication's authenticity.
 
 Dates in a cancelled holiday record are retained for audit/display; consumers must exclude cancelled records when determining active public holidays. `coverage: "partial"` means missing dates are unknown, not confirmed non-holidays. Import and export never infer substitute leave from weekends.

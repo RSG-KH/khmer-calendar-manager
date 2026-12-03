@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { changes, emptyCatalog, engine, ENGINE_VERSION, normalize, publicationIssues, validateCatalog, type Catalog, type Snapshot } from './model.ts';
+import { changes, emptyCatalog, engine, ENGINE_VERSION, holidayNames, holidayStatus, normalize, publicationIssues, validateCatalog, type Catalog, type Snapshot } from './model.ts';
 import { EventForm, Field, HolidayForm, OverrideForm } from './forms.tsx';
 import { api, browserMode } from './storage.ts';
 import { WorkspaceBackupPanel } from './WorkspaceBackupPanel.tsx';
@@ -56,7 +56,7 @@ export function App() {
     <header className="app-header"><div className="header-main">
       <a className="brand" href="#" onClick={e => { e.preventDefault(); navigate('calendar'); }}><img className="brand-mark" src={`${import.meta.env.BASE_URL}icons/khmer-calendar.png`} width="40" height="40" alt="" /><span>Khmer Calendar<strong>Event manager</strong></span></a>
       <div className="header-summary">
-        <dl className="header-overview" aria-label="Workspace overview"><div><dt>Recorded years</dt><dd>{draft.eventCalendars.length}</dd></div><div><dt>Rules</dt><dd>{draft.events.length}</dd></div><div><dt>Holiday years</dt><dd>{draft.holidayCalendars.length}</dd></div><div><dt>Arrival years</dt><dd>{draft.newYearArrivals?.length ?? 0}</dd></div><div><dt>References</dt><dd>{draft.sources.length}</dd></div></dl>
+        <dl className="header-overview" aria-label="Workspace overview">{(draft.eventCalendars?.length ?? 0) > 0 && <div><dt>Recorded years</dt><dd>{draft.eventCalendars?.length ?? 0}</dd></div>}<div><dt>Events</dt><dd>{draft.events.length}</dd></div><div><dt>Rules</dt><dd>{draft.events.filter(e => e.rule).length}</dd></div><div><dt>Holiday years</dt><dd>{draft.holidayCalendars.length}</dd></div><div><dt>Arrival years</dt><dd>{draft.newYearArrivals?.length ?? 0}</dd></div><div><dt>References</dt><dd>{draft.sources.length}</dd></div></dl>
         <span className="status header-status"><span className={`status-dot ${dirty ? 'dirty' : ''}`} />{snapshot ? dirty ? `${diff.length} unsaved changes` : `Saved · revision ${snapshot.workspace.revision}` : 'Opening workspace…'}</span>
       </div>
       <div className="year-picker"><label>Year<select aria-label="Selected year" value={selectedYear} onChange={e => { setSelectedYear(Number(e.target.value)); setMessage(null); }}>{calendarYears.map(value => <option key={value} value={value}>{value}</option>)}</select></label></div>
@@ -83,9 +83,9 @@ export function App() {
         </section>}
       </>}
       {editing && <EditorDialog title={`${editing.id ? 'Edit' : 'Add'} ${editing.kind}`} error={message?.error ? message.text : undefined} close={() => setEditing(null)}>
-        {editing.kind === 'holiday' ? <HolidayForm key={`holiday/${editing.id ?? 'new'}`} item={holiday} data={draft} selectedYear={selectedYear} saveSource={saveSource} attempt={attempt} cancel={() => setEditing(null)} remove={holiday ? () => attempt(() => { update(d => { d.holidayCalendars.find(c => c.year === selectedYear)!.holidays = calendar!.holidays.filter(h => h.id !== holiday.id); }, `Removed ${holiday.names.en || holiday.id}`); setEditing(null); }) : undefined} save={(item, coverage) => {
+        {editing.kind === 'holiday' ? <HolidayForm key={`holiday/${editing.id ?? 'new'}`} item={holiday} data={draft} selectedYear={selectedYear} saveSource={saveSource} attempt={attempt} cancel={() => setEditing(null)} remove={holiday ? () => attempt(() => { update(d => { d.holidayCalendars.find(c => c.year === selectedYear)!.holidays = calendar!.holidays.filter(h => h.id !== holiday.id); }, `Removed ${holidayNames(holiday, draft).en || holiday.id}`); setEditing(null); }) : undefined} save={(item, coverage) => {
           if (!editing.id && calendar?.holidays.some(h => h.id === item.id)) throw new Error(`Holiday “${item.id}” already exists.`);
-          update(d => { const c = d.holidayCalendars.find(c => c.year === selectedYear) ?? { year: selectedYear, coverage, sourceIds: [], holidays: [] }; c.holidays = [...c.holidays.filter(h => h.id !== item.id), item]; c.coverage = coverage; c.sourceIds = [...new Set([...c.sourceIds, ...item.sourceIds])]; d.holidayCalendars = [...d.holidayCalendars.filter(c => c.year !== selectedYear), c]; }, `Updated ${selectedYear} holiday ${item.id}`); setEditing(null);
+          update(d => { const existing = d.holidayCalendars.find(c => c.year === selectedYear); const c = existing ?? { year: selectedYear, coverage, sourceIds: holidayStatus(item) === 'draft' ? [] : [...(item.sourceIds ?? [])], holidays: [] }; c.holidays = [...c.holidays.filter(h => h.id !== item.id), item]; c.coverage = coverage; d.holidayCalendars = [...d.holidayCalendars.filter(c => c.year !== selectedYear), c]; }, `Updated ${selectedYear} holiday ${item.id}`); setEditing(null);
         }} /> : <EventForm key={`event/${editing.id ?? 'new'}`} item={event} data={draft} saveSource={saveSource} attempt={attempt} cancel={() => setEditing(null)} remove={event ? () => attempt(() => { update(d => { d.events = d.events.filter(e => e.id !== event.id); }, `Removed event ${event.id}`); setEditing(null); }) : undefined} save={item => {
           if (!editing.id && draft.events.some(e => e.id === item.id)) throw new Error(`Event “${item.id}” already exists.`);
           update(d => { d.events = [...d.events.filter(e => e.id !== item.id), item]; }, `Updated event ${item.id}`); setEditing(null);

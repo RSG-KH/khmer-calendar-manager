@@ -7,8 +7,8 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KhmerCalendarEngine, createRule } from 'khmer-calendar-engine';
-import { changes, normalize, validateCatalog, type Catalog } from '../src/model.ts';
+import { KhmerCalendarEngine } from 'khmer-calendar-engine';
+import { changes, createEventRule, normalize, validateCatalog, type Catalog, type CatalogRule } from '../src/model.ts';
 import { buildExport } from '../server/store.ts';
 import { validateWorkspace } from '../src/workspace.ts';
 
@@ -28,12 +28,12 @@ if (!next.events.some(e => e.id === 'post_pchum_ben_festival')) {
     kind: festival.kind,
     names: { en: 'Post Pchum Ben Festival', km: 'ក្រោយពិធីបុណ្យភ្ជុំបិណ្ឌ' },
     sourceIds: [...festival.sourceIds],
-    rule: { ...festival.rule, id: 'post_pchum_ben_festival', offset: 1 },
+    rule: { ...festival.rule, ...(next.schemaVersion >= 4 ? {} : { id: 'post_pchum_ben_festival' }), offset: 1 },
   });
 }
 
-function lunarDate(ruleInput: unknown, year: number): string {
-  const rule = createRule(ruleInput as never);
+function lunarDate(eventId: string, ruleInput: CatalogRule, year: number): string {
+  const rule = createEventRule(eventId, ruleInput);
   for (let anchor = year - 1; anchor <= year + 1; anchor++) {
     for (const occurrence of engine.evaluateRule(anchor, rule, undefined)) {
       if (occurrence.date.year === year) return occurrence.date.iso;
@@ -46,7 +46,7 @@ let relinked = 0;
 for (const calendar of next.holidayCalendars) {
   const rows = calendar.holidays.filter(h => h.eventId === 'ben_14' || h.eventId === 'pchum_ben_festival').sort((a, b) => a.dates[0] < b.dates[0] ? -1 : 1);
   if (rows.length !== 3) continue;
-  const post = lunarDate(next.events.find(e => e.id === 'post_pchum_ben_festival')!.rule, calendar.year);
+  const post = lunarDate('post_pchum_ben_festival', next.events.find(e => e.id === 'post_pchum_ben_festival')!.rule!, calendar.year);
   if (rows[2].dates[0] !== post) throw new Error(`${calendar.year}: bonus day ${rows[2].dates[0]} is not the day after the climax (${post})`);
   rows[2].eventId = 'post_pchum_ben_festival';
   relinked++;

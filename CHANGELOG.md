@@ -2,6 +2,21 @@
 
 All notable changes to Khmer Calendar Manager and its canonical event data catalog are documented in this file.
 
+## 0.6.0 — 2026-12-03
+
+### Schema v4 & Knowledge v2
+
+- **Schema v4 normalization & size reduction (`231,415 B` → `125,399 B`, `−45.8%`)**
+  - Removed redundant inner `event.rule.id` and stripped default rule parameters (`offset`, `duration`, `fromYear`, `throughYear`, `khmer_lunar` `monthPolicy: "exact"`) while keeping explicit `chinese_festival` profiles (`"cn-reference-utc8"`).
+  - Retired `eventCalendars` and `Event.description` from Schema v4 workspaces and exports, with an explicit refusal boundary when legacy v1–v3 catalogs carry non-empty `eventCalendars` or non-blank descriptions.
+  - Added sparse `Holiday` inheritance (`names`, `status`, `sourceIds`), explicit title pinning in `HolidayForm`, and deduplicated the 36 Pchum Ben audit notes into `holidayNotes.pchum` (`noteId: "pchum"`).
+  - Converted 279 matching/anniversary holiday name pairs to inherit from `events[]`, leaving only the 4 variant 2025/2026 wording rows pinned until `0.6.1`.
+  - Moved the 12 Khmer sub-decree citations from `Source.notes` into dedicated `Source.referenceKm`, omitted derived arrival clock fields (`minuteOfDay`, `second`, `precision`) and default `+07:00` offset for `Asia/Phnom_Penh`, and rejected blank optional text fields.
+  - Upgraded `data/knowledge.json` to **`formatVersion: 2`** (`name_km`/`name_en` removed across all 141 entries).
+- Exported **Data v0.6.0** from **Workspace Revision 31** as `data/exports/khmer-calendar-data-0.6.0.json` with zero runtime output change from `0.5.2`.
+
+---
+
 ## 0.5.2 — 2026-12-03
 
 ### Catalog & Knowledge

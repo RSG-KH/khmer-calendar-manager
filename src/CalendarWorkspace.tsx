@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import type { Catalog } from './model.ts';
-import { preview } from './preview.ts';
+import { holidayNames, holidayStatus, type Catalog } from './model.ts';
+import { eventNames, preview, resolveDisplayNames } from './preview.ts';
 import { PublicationPreview } from './YearTools.tsx';
 import { FIRST_TEMPLATE_YEAR } from './generate-year.ts';
+
+const byText = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 
 export function CalendarWorkspace({ data, selectedYear, hidden, edit, generate, importData }: {
   data: Catalog; selectedYear: number; hidden: boolean;
@@ -11,20 +13,32 @@ export function CalendarWorkspace({ data, selectedYear, hidden, edit, generate, 
   const [filter, setFilter] = useState('all'), [query, setQuery] = useState(''), [limit, setLimit] = useState(60);
   const [hasAnnouncement, setHasAnnouncement] = useState(false);
   const calendar = data.holidayCalendars.find(c => c.year === selectedYear);
-  const eventCalendar = data.eventCalendars.find(c => c.year === selectedYear);
+  const eventCalendar = data.eventCalendars?.find(c => c.year === selectedYear);
   const calculated = useMemo(() => preview(data, selectedYear), [data, selectedYear]);
   const records = [
-    ...(calendar?.holidays ?? []).filter(h => !h.dates.some(date => eventCalendar?.events.some(e => e.id === h.id && e.date === date))).map(h => ({ id: h.id, kind: 'holiday' as const, names: h.names, dates: h.dates, draft: h.status === 'draft', cancelled: h.status === 'cancelled', basis: h.status === 'draft' ? 'Awaiting review' : h.status === 'cancelled' ? 'Cancelled holiday' : 'Official holiday', editable: true })),
+    ...(calendar?.holidays ?? []).filter(h => !h.dates.some(date => eventCalendar?.events.some(e => e.id === h.id && e.date === date))).map(h => {
+      const status = holidayStatus(h);
+      const base = data.events.find(e => e.id === (h.eventId ?? h.id))?.anniversaryBase;
+      const names = resolveDisplayNames(holidayNames(h, data), base, selectedYear, h.eventId ?? h.id, data);
+      return { id: h.id, kind: 'holiday' as const, names, dates: h.dates, draft: status === 'draft', cancelled: status === 'cancelled', basis: status === 'draft' ? 'Awaiting review' : status === 'cancelled' ? 'Cancelled holiday' : 'Official holiday', editable: true };
+    }),
     ...(eventCalendar?.events ?? []).map(e => {
       const holiday = calendar?.holidays.find(h => h.id === e.id && h.dates.includes(e.date));
-      return { id: e.id, kind: holiday ? 'holiday' as const : 'event' as const, names: e.names, dates: [e.date], draft: holiday?.status === 'draft', cancelled: holiday?.status === 'cancelled', basis: holiday ? holiday.status === 'draft' ? 'Awaiting review' : holiday.status === 'cancelled' ? 'Cancelled holiday' : 'Official holiday' : 'Recorded event', editable: !!holiday };
+      const status = holiday ? holidayStatus(holiday) : undefined;
+      return { id: e.id, kind: holiday ? 'holiday' as const : 'event' as const, names: e.names, dates: [e.date], draft: status === 'draft', cancelled: status === 'cancelled', basis: status ? status === 'draft' ? 'Awaiting review' : status === 'cancelled' ? 'Cancelled holiday' : 'Official holiday' : 'Recorded event', editable: !!holiday };
     }),
-    ...data.events.filter(e => eventCalendar?.coverage !== 'complete' || !e.rule).map(e => {
+    ...data.events.filter(e => {
+      if (eventCalendar?.coverage === 'complete' && e.rule) return false;
+      const allForEvent = calculated.rows.filter(r => r.eventId === e.id);
+      if (allForEvent.length > 0 && allForEvent.every(r => r.kind === 'official' || r.kind === 'draft')) return false;
+      return true;
+    }).map(e => {
       const rows = calculated.rows.filter(r => r.id === e.id && !['official', 'draft'].includes(r.kind));
-      return { id: e.id, kind: 'event' as const, names: e.names, dates: rows.map(r => r.date), draft: false, cancelled: false, basis: rows.some(r => r.basis === 'Corrected') ? 'Adjusted event' : e.rule ? 'Calculated event' : 'Recorded event', editable: true };
+      const names = eventNames(e, selectedYear, data);
+      return { id: e.id, kind: 'event' as const, names, dates: rows.map(r => r.date), draft: false, cancelled: false, basis: rows.some(r => r.basis === 'Corrected') ? 'Adjusted event' : e.rule ? 'Calculated event' : 'Recorded event', editable: true };
     }),
   ].filter(r => (filter === 'all' || (filter === 'draft' ? r.draft : r.kind === filter)) && `${r.names.en} ${r.names.km} ${r.id} ${r.dates.join(' ')}`.toLowerCase().includes(query.toLowerCase()))
-    .sort((a, b) => (a.dates[0] ?? '9999').localeCompare(b.dates[0] ?? '9999') || a.id.localeCompare(b.id));
+    .sort((a, b) => byText(a.dates[0] ?? '9999', b.dates[0] ?? '9999') || byText(a.id, b.id));
   const commonBasis = records.length && records.every(r => r.basis === records[0].basis) ? records[0].basis : null;
   return <div hidden={hidden}>
     <div className="calendar-controls">

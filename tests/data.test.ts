@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canonical, changes, ENGINE_VERSION, normalize, publicationIssues, validateCatalog, type Catalog, type NewYearArrival } from '../src/model.ts';
+import { canonical, changes, CHINESE_FESTIVAL_IDS, ENGINE_VERSION, holidayNames, normalize, publicationIssues, upgradeCatalogToV4, validateCatalog, type Catalog, type NewYearArrival } from '../src/model.ts';
 import { dateRange, parseCsv, planImport } from '../src/imports.ts';
 import { preview } from '../src/preview.ts';
 import { buildExport } from '../server/store.ts';
@@ -16,7 +16,7 @@ test('historical original dates stay separate from explicit annual commemoration
   data.events.push({ id: 'test-history', kind: 'historical', names: { en: 'Test historical event', km: 'សាកល្បង' }, sourceIds: [source.id], originalDate: '1993-09-24', dates: ['1993-09-24'] });
   assert.equal(preview(validateCatalog(data), 2026).rows.some(r => r.id === 'test-history'), false);
   const event = data.events[1]; delete event.dates;
-  event.rule = { id: event.id, type: 'solar', month: 9, day: 24, fromYear: 1993 };
+  event.rule = { type: 'solar', month: 9, day: 24, fromYear: 1993 };
   assert.equal(preview(validateCatalog(data), 2026).rows.find(r => r.id === event.id)?.date, '2026-09-24');
   assert.equal(event.originalDate, '1993-09-24');
   event.rule.fromYear = 1900;
@@ -47,6 +47,8 @@ test('changed stable IDs are conflicts; a cancelled designation retains its reco
   const result = planImport(first, JSON.stringify(incoming), 'json');
   assert.equal(preview(result.data, 2026).rows.find(r => r.kind === 'official')?.basis, 'Cancelled holiday');
   incoming.holidays[0].note = '';
+  assert.throws(() => planImport(first, JSON.stringify(incoming), 'json'), /non-empty text/);
+  delete incoming.holidays[0].note;
   assert.throws(() => planImport(first, JSON.stringify(incoming), 'json'), /cancellation needs/);
 });
 test('CSV handles quoted commas, multiline text, escaped quotes and leap-day ranges', () => {
@@ -85,9 +87,9 @@ test('corrections and cancellations retain source provenance and anchor semantic
   assert.equal(preview(validateCatalog(data), 2026).rows.filter(r => r.basis === 'Corrected').length, 1);
 });
 test('offsets crossing two years appear in the target year without swallowed errors', () => {
-  const data = catalog(); data.events[0].rule = { id: 'test-lent', type: 'solar', month: 12, day: 31, offset: 366, duration: 366, fromYear: 2024, throughYear: 2024 };
+  const data = catalog(); data.events[0].rule = { type: 'solar', month: 12, day: 31, offset: 366, duration: 366, fromYear: 2024, throughYear: 2024 };
   assert.ok(preview(validateCatalog(data), 2026).rows.some(r => r.date === '2026-12-31'));
-  data.events[0].rule = { id: 'test-lent', type: 'solar', month: 1, day: 1, offset: -1 };
+  data.events[0].rule = { type: 'solar', month: 1, day: 1, offset: -1 };
   assert.ok(preview(data, 1800).issues.length > 0);
 });
 test('exports are deterministic; incomplete translations remain editable drafts', () => {
@@ -106,20 +108,30 @@ test('exports are deterministic; incomplete translations remain editable drafts'
 });
 test('schema-v1 catalogs upgrade without losing existing records', () => {
   const legacy: any = catalog(); legacy.schemaVersion = 1; delete legacy.eventCalendars; delete legacy.newYearArrivals;
+  legacy.events[0].rule.id = legacy.events[0].id;
   const upgraded = validateCatalog(legacy);
   assert.equal(upgraded.schemaVersion, 2);
   assert.deepEqual(upgraded.eventCalendars, []);
   assert.equal(upgraded.events.length, legacy.events.length);
 });
-test('New Year arrival records enforce schema v3 and the engine festival start', () => {
+test('Schema v4 omits rule IDs while New Year arrival records enforce v3/v4 and engine alignment', () => {
   const base = catalog();
   const arrival: NewYearArrival = { year: 2026, localDate: '2026-04-14', localTime: '10:48', minuteOfDay: 648, second: null,
     precision: 'minute', role: 'traditional_arrival', grade: 'A', status: 'evidenced', sourceIds: [source.id],
     zoneStated: false, interpretedZone: 'Asia/Phnom_Penh', retrieved: '2026-09-18' };
   assert.equal(validateCatalog({ ...base, newYearArrivals: [arrival] }).newYearArrivals?.length, 1);
+  const withInnerRuleId: any = structuredClone(base);
+  withInnerRuleId.events[0].rule.id = 'test-lent';
+  assert.throws(() => validateCatalog(withInnerRuleId), /omitted in schemaVersion 4/);
+  const v3: any = structuredClone(base);
+  v3.schemaVersion = 3; v3.eventCalendars = [];
+  assert.throws(() => validateCatalog(v3), /rule ID must match event ID/);
+  v3.events[0].rule.id = 'test-lent';
+  assert.equal(validateCatalog(v3).schemaVersion, 3);
   const stripped: any = structuredClone(base); delete stripped.newYearArrivals;
   assert.throws(() => validateCatalog(stripped), /requires the arrival section/);
-  const v2: any = structuredClone(base); v2.schemaVersion = 2; delete v2.newYearArrivals;
+  const v2: any = structuredClone(base); v2.schemaVersion = 2; v2.eventCalendars = []; delete v2.newYearArrivals;
+  v2.events[0].rule.id = v2.events[0].id;
   assert.equal(validateCatalog(v2).schemaVersion, 2);
   assert.throws(() => validateCatalog({ ...v2, newYearArrivals: [arrival] }), /requires schemaVersion 3/);
   const checks: ((a: any) => void)[] = [
@@ -170,19 +182,25 @@ test('workspace catalog contains 12 verified official holiday years (2016–2027
   assert.ok(catalog.holidayCalendars.every(c => c.coverage === 'complete'));
   const totalHolidays = catalog.holidayCalendars.flatMap(c => c.holidays);
   assert.equal(totalHolidays.length, 283);
-  assert.equal(catalog.dataVersion, '0.5.2');
+  assert.equal(catalog.dataVersion, '0.6.0');
+  assert.equal(catalog.eventCalendars, undefined);
+  assert.ok(catalog.holidayNotes?.pchum?.includes('15'));
+  assert.equal(totalHolidays.filter(h => h.noteId === 'pchum').length, 36);
+  const pinnedNames = totalHolidays.filter(h => h.names !== undefined).map(h => h.id).sort();
+  assert.deepEqual(pinnedNames, ['2025_khmer_new_year_2', '2025_king_coronation_day', '2026_khmer_new_year_2', '2026_king_coronation_day']);
   const subdecreeSources = catalog.sources.filter(s => s.id.startsWith('subdecree-'));
   assert.equal(subdecreeSources.length, 12);
   for (const s of subdecreeSources) {
     assert.ok(s.reference?.startsWith('📜 Anukret No. '), `reference starts with 📜 on ${s.id}`);
-    assert.ok(s.notes?.startsWith('📜 អនុក្រឹត្យលេខ '), `notes starts with 📜 on ${s.id}`);
+    assert.ok(s.referenceKm?.startsWith('📜 អនុក្រឹត្យលេខ '), `referenceKm starts with 📜 on ${s.id}`);
+    assert.equal(s.notes, undefined, `editorial notes empty on ${s.id}`);
     const year = Number(s.id.split('-').pop());
     if (year <= 2024) {
       assert.ok(s.reference?.includes('signed by Prime Minister Hun Sen'), `English signatory for ${year}`);
-      assert.ok(s.notes?.includes('ចុះហត្ថលេខាដោយ សម្តេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន នាយករដ្ឋមន្ត្រី'), `Khmer signatory for ${year}`);
+      assert.ok(s.referenceKm?.includes('ចុះហត្ថលេខាដោយ សម្តេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន នាយករដ្ឋមន្ត្រី'), `Khmer signatory for ${year}`);
     } else {
       assert.ok(s.reference?.includes('signed by Prime Minister Hun Manet'), `English signatory for ${year}`);
-      assert.ok(s.notes?.includes('ចុះហត្ថលេខាដោយ សម្តេចមហាបវរធិបតី ហ៊ុន ម៉ាណែត នាយករដ្ឋមន្ត្រី'), `Khmer signatory for ${year}`);
+      assert.ok(s.referenceKm?.includes('ចុះហត្ថលេខាដោយ សម្តេចមហាបវរធិបតី ហ៊ុន ម៉ាណែត នាយករដ្ឋមន្ត្រី'), `Khmer signatory for ${year}`);
     }
   }
 });
@@ -192,13 +210,15 @@ test('workspace carries the arrival-time evidence dataset with TVK broadcast arc
   const { engine } = await import('../src/model.ts');
   const ws = JSON.parse(await readFile(new URL('../data/workspace.json', import.meta.url), 'utf8'));
   const catalog = validateCatalog(ws.data);
-  assert.equal(catalog.schemaVersion, 3);
-  assert.equal(catalog.dataVersion, '0.5.2');
+  assert.equal(catalog.schemaVersion, 4);
+  assert.ok(!catalog.events.some(e => e.rule && 'id' in e.rule));
+  assert.equal(catalog.dataVersion, '0.6.0');
   const arrivals = catalog.newYearArrivals!;
   assert.equal(arrivals.length, 19);
   assert.deepEqual(arrivals.map(r => r.year),
     [1997, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
   assert.ok(arrivals.every(r => r.status === 'evidenced'));
+  assert.ok(arrivals.every(r => r.minuteOfDay === undefined && r.second === undefined && r.precision === undefined && r.interpretedOffset === undefined));
   // Evidence records never override the engine's validated festival dates.
   for (const record of arrivals) {
     assert.equal(record.localDate, engine.newYear(record.year).start.iso, String(record.year));
@@ -213,20 +233,118 @@ test('workspace carries the arrival-time evidence dataset with TVK broadcast arc
   assert.equal(byYear.get(2021)!.localTime, '04:00');
   assert.equal(byYear.get(2023)!.localTime, '16:00');
   assert.equal(byYear.get(2024)!.localTime, '22:17:24');    // TVK official broadcast resolves 2024 with second precision
-  assert.equal(byYear.get(2024)!.precision, 'second');
-  assert.equal(byYear.get(2024)!.second, 24);
-  assert.equal(byYear.get(2025)!.minuteOfDay, 288);          // AKP + TVK grade A
-  assert.equal(byYear.get(2026)!.minuteOfDay, 648);
+  assert.deepEqual(preview(catalog, 2024).rows.find(r => r.eventId === 'khmer_new_year_1')?.en, 'Khmer New Year – Moha Sankranta 10:17:24 PM (Official time)');
+  assert.equal(preview(catalog, 2026).rows.find(r => r.eventId === 'khmer_new_year_1')?.en, 'Khmer New Year – Moha Sankranta 10:48 AM (Official time)');
   for (const year of [2025, 2026]) {
     const record = byYear.get(year)!;
     assert.ok(record.sourceIds.some(id => id.startsWith('arrival-s2')));
     assert.ok(record.sourceIds.some(id => id.startsWith('arrival-tvk-')));
   }
   // No event or holiday title embeds a clock time anywhere in the catalog.
-  const titled = [...catalog.events.map(e => e.names), ...catalog.holidayCalendars.flatMap(c => c.holidays.map(h => h.names))];
+  const titled = [...catalog.events.map(e => e.names), ...catalog.holidayCalendars.flatMap(c => c.holidays.map(h => holidayNames(h, catalog)))];
   assert.ok(!titled.some(names => /\d{1,2}:\d{2}/.test(names.en) || /\d{1,2}:\d{2}/.test(names.km) || /[០-៩]{2}:[០-៩]{2}/.test(names.km)));
-  const day1Names = catalog.holidayCalendars.flatMap(c => c.holidays.filter(h => h.eventId === 'khmer_new_year_1').map(h => h.names.en));
+  const day1Names = catalog.holidayCalendars.flatMap(c => c.holidays.filter(h => h.eventId === 'khmer_new_year_1').map(h => holidayNames(h, catalog).en));
   assert.equal(day1Names.length, 12);                              // every confirmed year 2016–2027
   assert.equal(new Set(day1Names).size, 1);                        // one canonical day-1 name, no clocks
   assert.equal(day1Names[0], 'Khmer New Year – Moha Sankranta');
+});
+
+test('Schema v4 normalize idempotency, strict validation rules, upgrade boundary, and preview cancellation preservation', () => {
+  const base = catalog();
+  base.sources[0].referenceKm = '📜 អនុក្រឹត្យសាកល្បង';
+  base.sources[0].notes = 'Editorial check note';
+  base.events[0].rule = { type: 'khmer_lunar', month: 7, day: 1, waxing: false, offset: 0, duration: 1, fromYear: 1800, throughYear: 2200, monthPolicy: 'exact' };
+  base.holidayNotes = { pchum: 'Shared Pchum note' };
+  base.holidayCalendars.push({
+    year: 2026, coverage: 'complete', sourceIds: [source.id],
+    holidays: [{ id: '2026_test_lent', eventId: 'test-lent', dates: ['2026-07-30'], status: 'active', sourceIds: [source.id], noteId: 'pchum' }],
+  });
+  const once = normalize(validateCatalog(base));
+  assert.equal(canonical(once), canonical(normalize(once)), 'normalize() must be idempotent');
+  assert.equal(once.eventCalendars, undefined);
+  assert.equal((once.events[0].rule as any).offset, undefined);
+  assert.equal((once.events[0].rule as any).duration, undefined);
+  assert.equal((once.events[0].rule as any).fromYear, undefined);
+  assert.equal((once.events[0].rule as any).throughYear, undefined);
+  assert.equal((once.events[0].rule as any).monthPolicy, undefined);
+  assert.equal(once.holidayCalendars[0].holidays[0].status, undefined);
+  assert.equal(once.holidayCalendars[0].holidays[0].sourceIds, undefined);
+  assert.equal(once.holidayCalendars[0].holidays[0].names, undefined);
+
+  // Explicit pinned holiday title survives save/normalize even when identical to linked event
+  once.holidayCalendars[0].holidays[0].names = { en: 'Test lunar event', km: 'សាកល្បង' };
+  assert.deepEqual(normalize(validateCatalog(once)).holidayCalendars[0].holidays[0].names, { en: 'Test lunar event', km: 'សាកល្បង' });
+
+  // Strict per-type monthPolicy and Chinese festival IDs
+  const chineseId = [...CHINESE_FESTIVAL_IDS][0];
+  const badChinese = catalog();
+  badChinese.events[0].id = 'not_a_chinese_festival';
+  badChinese.events[0].rule = { type: 'chinese_festival', monthPolicy: 'cn-reference-utc8' };
+  assert.throws(() => validateCatalog(badChinese), /9 supported festival IDs/);
+  badChinese.events[0].id = chineseId;
+  (badChinese.events[0].rule as any).monthPolicy = 'exact';
+  assert.throws(() => validateCatalog(badChinese), /cn-reference-utc8 or archive-v1/);
+
+  const badLunar = catalog();
+  (badLunar.events[0].rule as any).monthPolicy = 'archive-v1';
+  assert.throws(() => validateCatalog(badLunar), /exact or ordinary_or_second_asadh/);
+  (badLunar.events[0].rule as any).monthPolicy = 'ordinary_or_second_asadh';
+  (badLunar.events[0].rule as any).month = 6;
+  assert.throws(() => validateCatalog(badLunar), /month 7/);
+
+  const badSolar = catalog();
+  badSolar.events[0].rule = { type: 'solar', month: 1, day: 1, monthPolicy: 'exact' } as any;
+  assert.throws(() => validateCatalog(badSolar), /not supported on solar/);
+
+  // Reject blank optional text, non-empty Event.description, and overrides outside [fromYear, throughYear]
+  const blankNotes = catalog();
+  blankNotes.sources[0].notes = '   ';
+  assert.throws(() => validateCatalog(blankNotes), /non-empty text/);
+  const withDesc = catalog();
+  withDesc.events[0].description = { en: 'Not allowed in v4', km: '' };
+  assert.throws(() => validateCatalog(withDesc), /retired in schemaVersion 4/);
+  const outOfRangeOverride = catalog();
+  outOfRangeOverride.events[0].rule = { type: 'solar', month: 1, day: 1, fromYear: 2020, throughYear: 2025 };
+  outOfRangeOverride.overrides.push({ eventId: 'test-lent', year: 2026, dates: ['2026-01-01'], sourceId: source.id, reason: 'Outside rule range' });
+  assert.throws(() => validateCatalog(outOfRangeOverride), /outside the rule range/);
+
+  // Anniversary checks on events & holidays
+  const badAnniv = catalog();
+  badAnniv.events[0].anniversaryBase = 2026;
+  badAnniv.events[0].names = { en: 'Event · {anniversary}', km: 'សាកល្បង {anniversary}' };
+  badAnniv.events[0].rule = { type: 'solar', month: 1, day: 1, fromYear: 2026 };
+  assert.throws(() => validateCatalog(badAnniv), /after anniversaryBase/);
+  badAnniv.events[0].rule = { type: 'solar', month: 1, day: 1, fromYear: 2027 };
+  assert.doesNotThrow(() => validateCatalog(badAnniv));
+  badAnniv.events[0].names = { en: 'Event {anniversary}', km: 'សាកល្បង' };
+  delete badAnniv.events[0].anniversaryBase;
+  assert.throws(() => validateCatalog(badAnniv), /require anniversaryBase/);
+
+  // v3 -> v4 upgrade: allows empty eventCalendars, strips matching rule.id & holiday names, records schema change; refuses non-empty description
+  const v3: any = catalog();
+  v3.schemaVersion = 3;
+  v3.eventCalendars = [];
+  v3.events[0].rule.id = v3.events[0].id;
+  v3.holidayCalendars = [{
+    year: 2026, coverage: 'complete', sourceIds: [source.id],
+    holidays: [{ id: 'h1', eventId: 'test-lent', names: structuredClone(v3.events[0].names), dates: ['2026-07-30'], status: 'active', sourceIds: [source.id] }],
+  }];
+  const upgraded = upgradeCatalogToV4(v3);
+  assert.equal(upgraded.schemaVersion, 4);
+  assert.equal(upgraded.eventCalendars, undefined);
+  assert.equal(upgraded.holidayCalendars[0].holidays[0].names, undefined);
+  assert.ok(changes(v3, upgraded).some(c => c.section === 'Schema' && c.id === 'v4'));
+  v3.events[0].description = { en: 'Legacy description', km: '' };
+  assert.throws(() => upgradeCatalogToV4(v3), /non-empty description/);
+
+  // Cancelled holiday preserves underlying observance in preview
+  const cancelCheck = catalog();
+  cancelCheck.holidayCalendars.push({
+    year: 2026, coverage: 'partial', sourceIds: [source.id],
+    holidays: [{ id: '2026_test_lent', eventId: 'test-lent', dates: ['2026-07-30'], status: 'cancelled', sourceIds: [source.id], note: 'Leave cancelled' }],
+  });
+  const cancelledPreview = preview(validateCatalog(cancelCheck), 2026).rows.find(r => r.date === '2026-07-30');
+  assert.equal(cancelledPreview?.kind, 'traditional');
+  assert.equal(cancelledPreview?.basis, 'Calculated');
+  assert.equal(cancelledPreview?.cancelledHoliday?.note, 'Leave cancelled');
 });

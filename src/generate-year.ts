@@ -1,12 +1,10 @@
-import { createRule, type RuleInput } from 'khmer-calendar-engine';
-import { engine, validateCatalog, year, type Catalog, type Holiday } from './model.ts';
+import { createEventRule, engine, holidayStatus, normalize, validateCatalog, year, type Catalog, type Holiday, type RuleSpec } from './model.ts';
 
 // A starting list for modern years, based on the LRC's 2026 publication:
 // https://lrc.gov.kh/en/annual-holiday-calendar-2026/
 // These definitions suggest dates; only developer review establishes official leave.
 export const FIRST_TEMPLATE_YEAR = 2026;
-type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never;
-type Pattern = { id: string; en: string; km: string; rule?: WithoutId<RuleInput> };
+type Pattern = { id: string; en: string; km: string; rule?: RuleSpec };
 const patterns: Pattern[] = [
   { id: 'new-year', en: 'International New Year’s Day', km: 'ទិវាចូលឆ្នាំសកល', rule: { type: 'solar', month: 1, day: 1 } },
   { id: 'victory', en: 'Victory Day over Genocide', km: 'ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍', rule: { type: 'solar', month: 1, day: 7 } },
@@ -26,28 +24,84 @@ const patterns: Pattern[] = [
   { id: 'peace', en: 'Peace Day in Cambodia', km: 'ទិវាសន្តិភាពនៅកម្ពុជា', rule: { type: 'solar', month: 12, day: 29 } },
 ];
 
+const DEFAULT_LINKED_TEMPLATE_IDS = [
+  'new_year_day', 'victory_over_genocide', 'international_women_day',
+  'khmer_new_year_1', 'khmer_new_year_2', 'khmer_new_year_3',
+  'international_labor_day', 'visak_bochea', 'royal_ploughing_ceremony',
+  'king_sihamoni_birthday', 'queen_mother_birthday', 'constitution_day',
+  'ben_14', 'pchum_ben_festival', 'post_pchum_ben_festival',
+  'king_father_commemoration', 'king_coronation_day', 'water_festival',
+  'independence_day', 'peace_day_cambodia',
+];
+
+const PCHUM_HOLIDAY_SLUGS: Record<string, string> = {
+  ben_14: 'pchum_ben_festival_1',
+  pchum_ben_festival: 'pchum_ben_festival_2',
+  post_pchum_ben_festival: 'pchum_ben_festival_3',
+};
+
+function generateLinkedDrafts(data: Catalog, selectedYear: number): Holiday[] | null {
+  const eventsById = new Map(data.events.map(e => [e.id, e]));
+  const baseline = [...data.holidayCalendars]
+    .filter(c => c.coverage === 'complete' && c.year < selectedYear && c.holidays.some(h => h.eventId && holidayStatus(h) === 'active'))
+    .sort((a, b) => b.year - a.year)[0];
+  const eventIds = baseline
+    ? [...new Set(baseline.holidays.filter(h => holidayStatus(h) === 'active' && h.eventId).map(h => h.eventId!))]
+    : DEFAULT_LINKED_TEMPLATE_IDS;
+  if (!eventIds.length || !eventIds.every(id => eventsById.get(id)?.rule)) return null;
+
+  const holidays: Holiday[] = [];
+  const hasPchumNote = Boolean(data.holidayNotes?.pchum);
+  for (const eventId of eventIds) {
+    const event = eventsById.get(eventId)!;
+    const rule = event.rule!;
+    if (selectedYear < (rule.fromYear ?? engine.minYear) || selectedYear > (rule.throughYear ?? engine.maxYear)) continue;
+    const dates = engine.evaluateRule(selectedYear, createEventRule(event.id, rule))
+      .map(o => o.date.iso)
+      .filter(iso => Number(iso.slice(0, 4)) === selectedYear);
+    if (!dates.length) continue;
+    const baseSlug = PCHUM_HOLIDAY_SLUGS[eventId] ?? eventId;
+    const pchumExtra = hasPchumNote && eventId in PCHUM_HOLIDAY_SLUGS ? { noteId: 'pchum' } : {};
+    if (dates.length === 1) {
+      holidays.push({ id: `${selectedYear}_${baseSlug}`, eventId, dates, status: 'draft', sourceIds: [], ...pchumExtra });
+    } else {
+      dates.forEach((date, idx) => {
+        holidays.push({ id: `${selectedYear}_${baseSlug}_${idx + 1}`, eventId, dates: [date], status: 'draft', sourceIds: [], ...pchumExtra });
+      });
+    }
+  }
+  return holidays.length ? holidays : null;
+}
+
 export function generateYear(data: Catalog, selectedYear: number): Catalog {
   year(selectedYear, 'Year');
   if (selectedYear < FIRST_TEMPLATE_YEAR) throw new Error(`The modern starting list supports ${FIRST_TEMPLATE_YEAR} onward. Enter historical official lists from their publications.`);
   if (data.holidayCalendars.some(c => c.year === selectedYear)) throw new Error('This year already has a list. Edit it to preserve your corrections.');
-  const holidays: Holiday[] = patterns.map(p => ({
+  const linked = generateLinkedDrafts(data, selectedYear);
+  const holidays: Holiday[] = linked ?? patterns.map(p => ({
     id: p.id, names: { en: p.en, km: p.km }, status: 'draft', sourceIds: [],
     dates: p.rule
-      ? engine.evaluateRule(selectedYear, createRule({ ...p.rule, id: p.id })).map(o => o.date.iso)
+      ? engine.evaluateRule(selectedYear, createEventRule(p.id, p.rule)).map(o => o.date.iso)
       : engine.newYear(selectedYear).dates.map(d => d.iso),
   }));
-  return validateCatalog({ ...data, holidayCalendars: [...data.holidayCalendars, { year: selectedYear, coverage: 'partial', sourceIds: [], holidays }] });
+  return normalize(validateCatalog({ ...data, holidayCalendars: [...data.holidayCalendars, { year: selectedYear, coverage: 'partial', sourceIds: [], holidays }] }));
 }
 
 export function confirmYear(data: Catalog, selectedYear: number, sourceId: string, coverage: 'partial' | 'complete'): Catalog {
   const next = structuredClone(data), calendar = next.holidayCalendars.find(c => c.year === selectedYear);
-  if (!calendar || !calendar.holidays.some(h => h.status === 'draft')) throw new Error('No unreviewed holidays in this year.');
+  if (!calendar || !calendar.holidays.some(h => holidayStatus(h) === 'draft')) throw new Error('No unreviewed holidays in this year.');
   if (!next.sources.some(s => s.id === sourceId && s.kind === 'government')) throw new Error('Choose the government publication you checked.');
+  const previousParentSources = [...calendar.sourceIds];
+  for (const holiday of calendar.holidays) {
+    if (holidayStatus(holiday) !== 'draft' && holiday.sourceIds === undefined && previousParentSources.length) {
+      holiday.sourceIds = [...previousParentSources];
+    }
+  }
   calendar.coverage = coverage;
   calendar.sourceIds = [...new Set([...calendar.sourceIds, sourceId])];
-  for (const holiday of calendar.holidays) if (holiday.status === 'draft') {
+  for (const holiday of calendar.holidays) if (holidayStatus(holiday) === 'draft') {
     holiday.status = 'active';
-    holiday.sourceIds = [...new Set([...holiday.sourceIds, sourceId])];
+    holiday.sourceIds = [...new Set([...(holiday.sourceIds ?? []), sourceId])];
   }
-  return validateCatalog(next);
+  return normalize(validateCatalog(next));
 }

@@ -1,5 +1,5 @@
 import { GregorianDate } from 'khmer-calendar-engine';
-import { changes, isoDate, object, validateCatalog, validateSource, year, type Catalog, type Change, type Holiday, type Source } from './model.ts';
+import { changes, isoDate, normalize, object, upgradeCatalogToV4, validateCatalog, validateSource, year, type Catalog, type Change, type Holiday, type Source } from './model.ts';
 
 export type CsvOptions = { source: Source; year: number; coverage: 'partial' | 'complete' };
 export type ImportPlan = { data: Catalog; changes: Change[]; conflicts: Change[]; description: string; destructive: boolean };
@@ -74,19 +74,24 @@ export function planImport(base: Catalog, content: string, format: 'json' | 'csv
     next = structuredClone(base);
     next.sources = [...next.sources.filter(s => s.id !== source.id), source];
     const previous = next.holidayCalendars.find(c => c.year === incoming.year);
-    const holidays = incoming.coverage === 'complete' ? entries : [
-      ...(previous?.holidays ?? []).filter(h => !entries.some(e => e.id === h.id)), ...entries,
-    ];
+    const previousParentSources = previous ? [...previous.sourceIds] : [];
+    const preserved = (previous?.holidays ?? []).filter(h => !entries.some(e => e.id === h.id)).map(h => (
+      h.sourceIds === undefined && (h.status ?? 'active') !== 'draft' && previousParentSources.length
+        ? { ...h, sourceIds: [...previousParentSources] }
+        : h
+    ));
+    const holidays = incoming.coverage === 'complete' ? entries : [...preserved, ...entries];
     next.holidayCalendars = [...next.holidayCalendars.filter(c => c.year !== incoming.year), {
       year: incoming.year, coverage: incoming.coverage === 'complete' || previous?.coverage === 'complete' ? 'complete' : 'partial',
       sourceIds: [...new Set([...(previous?.sourceIds ?? []), source.id])].sort(), holidays,
     }];
     description = `${incoming.year} · ${incoming.coverage === 'complete' ? 'complete replacement of the yearly list' : 'partial update; unlisted holidays are preserved'}`;
   } else {
-    next = validateCatalog(incoming);
+    const validated = validateCatalog(incoming);
+    next = validated.schemaVersion < 4 ? upgradeCatalogToV4(validated) : validated;
     description = 'Full catalog replacement';
   }
-  next = validateCatalog(next);
+  next = normalize(validateCatalog(next));
   const diff = changes(base, next);
   return { data: next, changes: diff, conflicts: diff.filter(c => c.action === 'changed'), description, destructive: diff.some(c => c.action === 'removed') };
 }

@@ -8,8 +8,8 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GregorianDate, KhmerCalendarEngine, createRule } from 'khmer-calendar-engine';
-import { changes, normalize, validateCatalog, type Catalog } from '../src/model.ts';
+import { GregorianDate, KhmerCalendarEngine } from 'khmer-calendar-engine';
+import { changes, createEventRule, normalize, validateCatalog, type Catalog, type CatalogRule } from '../src/model.ts';
 import { buildExport } from '../server/store.ts';
 import { validateWorkspace } from '../src/workspace.ts';
 
@@ -21,8 +21,8 @@ const current = validateWorkspace(JSON.parse(raw));
 const next: Catalog = structuredClone(current.data);
 next.dataVersion = '0.4.4';
 
-function lunarDate(ruleInput: unknown, year: number): string {
-  const rule = createRule(ruleInput as never);
+function lunarDate(eventId: string, ruleInput: CatalogRule, year: number): string {
+  const rule = createEventRule(eventId, ruleInput);
   for (let anchor = year - 1; anchor <= year + 1; anchor++) {
     for (const occurrence of engine.evaluateRule(anchor, rule, undefined)) {
       if (occurrence.date.year === year) return occurrence.date.iso;
@@ -37,8 +37,8 @@ let retitled = 0;
 for (const calendar of next.holidayCalendars) {
   const rows = calendar.holidays.filter(h => h.eventId === 'ben_14' || h.eventId === 'pchum_ben_festival').sort((a, b) => a.dates[0] < b.dates[0] ? -1 : 1);
   if (rows.length !== 3) continue;
-  const ben14 = lunarDate(next.events.find(e => e.id === 'ben_14')!.rule, calendar.year);
-  const climax = lunarDate(next.events.find(e => e.id === 'pchum_ben_festival')!.rule, calendar.year);
+  const ben14 = lunarDate('ben_14', next.events.find(e => e.id === 'ben_14')!.rule!, calendar.year);
+  const climax = lunarDate('pchum_ben_festival', next.events.find(e => e.id === 'pchum_ben_festival')!.rule!, calendar.year);
   if (rows[0].dates[0] !== ben14) throw new Error(`${calendar.year}: first day ${rows[0].dates[0]} is not 14 រោច (${ben14})`);
   if (rows[1].dates[0] !== climax) throw new Error(`${calendar.year}: middle day ${rows[1].dates[0]} is not 15 រោច (${climax})`);
   rows[0].names = { en: 'Ben 14', km: 'បិណ្ឌ ១៤' };

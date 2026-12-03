@@ -9,8 +9,8 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GregorianDate, KhmerCalendarEngine, createRule } from 'khmer-calendar-engine';
-import { changes, normalize, validateCatalog, type Catalog } from '../src/model.ts';
+import { GregorianDate, KhmerCalendarEngine } from 'khmer-calendar-engine';
+import { changes, createEventRule, normalize, validateCatalog, type Catalog, type CatalogRule } from '../src/model.ts';
 import { buildExport } from '../server/store.ts';
 import { validateWorkspace } from '../src/workspace.ts';
 
@@ -30,7 +30,7 @@ if (!next.events.some(e => e.id === 'ben_14')) {
     kind: template.kind,
     names: { en: 'Ben 14', km: 'បិណ្ឌ ១៤' },
     sourceIds: [...template.sourceIds],
-    rule: { ...template.rule, id: 'ben_14', day: 14 },
+    rule: { ...template.rule, ...(next.schemaVersion >= 4 ? {} : { id: 'ben_14' }), day: 14 },
   });
 }
 
@@ -40,8 +40,8 @@ festival.rule.offset = 0;
 festival.rule.duration = 1;
 
 // Engine-evaluate a lunar rule for one Gregorian year, returning ISO dates.
-function lunarDates(ruleInput: unknown, year: number): string[] {
-  const rule = createRule(ruleInput as never);
+function lunarDates(eventId: string, ruleInput: CatalogRule, year: number): string[] {
+  const rule = createEventRule(eventId, ruleInput);
   const dates: string[] = [];
   for (let anchor = year - 1; anchor <= year + 1; anchor++) {
     for (const occurrence of engine.evaluateRule(anchor, rule, undefined)) {
@@ -55,8 +55,8 @@ let relinked = 0;
 for (const calendar of next.holidayCalendars) {
   const rows = calendar.holidays.filter(h => h.eventId === 'pchum_ben_festival').sort((a, b) => a.dates[0] < b.dates[0] ? -1 : 1);
   if (rows.length !== 3) continue; // unexpected shape for that year — leave untouched
-  const ben14 = lunarDates(next.events.find(e => e.id === 'ben_14')!.rule, calendar.year);
-  const climax = lunarDates(festival.rule, calendar.year);
+  const ben14 = lunarDates('ben_14', next.events.find(e => e.id === 'ben_14')!.rule!, calendar.year);
+  const climax = lunarDates('pchum_ben_festival', festival.rule, calendar.year);
   if (ben14.length !== 1 || climax.length !== 1) throw new Error(`${calendar.year}: expected single 14រោច/15រោច dates, got ${ben14}/${climax}`);
   if (rows[0].dates[0] !== ben14[0]) throw new Error(`${calendar.year}: first holiday day ${rows[0].dates[0]} is not the engine's 14រោច (${ben14[0]})`);
   if (rows[1].dates[0] !== climax[0]) throw new Error(`${calendar.year}: middle holiday day ${rows[1].dates[0]} is not the engine's 15រោច (${climax[0]})`);
