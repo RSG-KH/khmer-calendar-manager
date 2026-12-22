@@ -1,8 +1,8 @@
 {
-  "revision": 40,
+  "revision": 41,
   "data": {
     "schemaVersion": 4,
-    "dataVersion": "0.6.1",
+    "dataVersion": "0.6.2",
     "sources": [
       {
         "id": "akp-national-population-day-2026",
@@ -45857,6 +45857,18 @@
         {
           "section": "Holiday note",
           "id": "khmer_new_year_leave_2020",
+          "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 41,
+      "at": "2026-12-22T04:33:01.815Z",
+      "note": "Release data 0.6.2 with the corrected Khmer spelling of បាញ់ចានឿក in the Winter Solstice Festival summary.",
+      "changes": [
+        {
+          "section": "Version",
+          "id": "0.6.2",
           "action": "changed"
         }
       ]

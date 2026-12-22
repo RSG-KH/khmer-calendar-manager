@@ -2,6 +2,15 @@
 
 All notable changes to Khmer Calendar Manager and its canonical event data catalog are documented in this file.
 
+## 0.6.2 — 2026-12-22
+
+Manager 0.6.2 pairs workspace revision **41** with the corrected Khmer spelling of `បាញ់ចានឿក` in the Winter Solstice Festival summary. The catalog retains all event dates, titles and rules from revision 40. The calculation engine remains at 0.6.0.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Catalog](data/exports/khmer-calendar-data-0.6.2.json) | 135,353 | `7065a5890109cc34012cfc117e2975bd2b39dcacb38791500c81a421d5801106` |
+| [Knowledge companion](data/knowledge.json) | 117,041 | `2c46f23c518db648d9134353d2f131ebff65ba9fc99d2adae7c3e248b5876057` |
+
 ## 0.6.1 — Verified locally 2026-12-04
 
 Manager v0.6.1 uses Khmer Calendar Engine v0.6.0. The Schema v4 catalog is the canonical export of workspace revision **40**. It stores a bilingual leave note shared by nine 2020 dates. The format v2 knowledge companion contains 142 event summaries and one bilingual offline article shared by the five August 2020 compensatory holidays.
@@ -9,7 +18,7 @@ Manager v0.6.1 uses Khmer Calendar Engine v0.6.0. The Schema v4 catalog is the c
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
 | [Catalog](data/exports/khmer-calendar-data-0.6.1.json) | 135,353 | `60fb4e956dc5d574daae4271205b355de523607e12a27b22224c726efee550ee` |
-| [Knowledge companion](data/knowledge.json) | 117,041 | `e18a22b51312835790e3a6f628f1b6bfc2afd85bd8bb767f9749cdc664d1bbe3` |
+| [Knowledge companion](https://github.com/RSG-KH/khmer-calendar-manager/blob/ee43436de7a5cd76ffb93709bfa5eb49ac44c2d1/data/knowledge.json) | 117,041 | `e18a22b51312835790e3a6f628f1b6bfc2afd85bd8bb767f9749cdc664d1bbe3` |
 
 On 2026-12-22, we corrected the spelling of `បាញ់ចានឿក` in the Khmer Winter Solstice Festival summary. The extra vowel sign caused a dotted circle to appear. The catalog and workspace revision are unchanged.
 
