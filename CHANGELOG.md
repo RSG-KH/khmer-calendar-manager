@@ -9,7 +9,9 @@ Manager v0.6.1 uses Khmer Calendar Engine v0.6.0. The Schema v4 catalog is the c
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
 | [Catalog](data/exports/khmer-calendar-data-0.6.1.json) | 135,353 | `60fb4e956dc5d574daae4271205b355de523607e12a27b22224c726efee550ee` |
-| [Knowledge companion](data/knowledge.json) | 117,044 | `afbc4963bd80c112217e46006c89d41fa260114e495aab376345712ffe60aa2e` |
+| [Knowledge companion](data/knowledge.json) | 117,041 | `e18a22b51312835790e3a6f628f1b6bfc2afd85bd8bb767f9749cdc664d1bbe3` |
+
+On 2026-12-22, we corrected the spelling of `បាញ់ចានឿក` in the Khmer Winter Solstice Festival summary. The extra vowel sign caused a dotted circle to appear. The catalog and workspace revision are unchanged.
 
 ### Content & Historical Decree Corrections
 

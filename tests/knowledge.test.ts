@@ -22,6 +22,8 @@ function checkSummaries(entry: Summaries, id: string) {
     assert.ok(typeof entry[field] === 'string' && entry[field].trim().length > 0, `${id}: ${field} is empty`);
     assert.equal(/[\u2018\u2019]/.test(entry[field]), false, `${id}: ${field} must use ASCII straight apostrophe`);
   }
+  // A pre-base or split vowel after another dependent vowel renders with a dotted circle (e.g. U+17B8 U+17BF).
+  assert.doesNotMatch(entry.summary_km, /[\u17B6-\u17C5][\u17BE-\u17C5]/u, `${id}: adjacent Khmer dependent vowels`);
   assert.match(entry.summary_km, /\p{Script=Khmer}/u, `${id}: expected Khmer text`);
   assert.match(entry.summary_en, /[A-Za-z]/, `${id}: expected English text`);
 }
