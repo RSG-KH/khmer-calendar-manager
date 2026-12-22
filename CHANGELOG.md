@@ -2,6 +2,15 @@
 
 All notable changes to Khmer Calendar Manager and its canonical event data catalog are documented in this file.
 
+## 0.6.3 — 2026-12-22
+
+The Khmer and English Winter Solstice Festival summaries now explain Dongzhi (冬至), how families in Cambodia honor their ancestors, and why the round shape of tangyuan symbolizes family reunion and harmony. Workspace revision **42** retains the same dates, event titles and recurrence rules. The calculation engine remains at 0.6.0.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Catalog](data/exports/khmer-calendar-data-0.6.3.json) | 135,353 | `45ebe551369465bca7c853ba3c796d6975aa2ee8bf2c800c03e92d53518bf5fa` |
+| [Knowledge companion](data/knowledge.json) | 117,682 | `75832cc5478960c19364bc2e43f6a525837d163d64be3a138ddb7bbbe6507dfc` |
+
 ## 0.6.2 — 2026-12-22
 
 Manager 0.6.2 pairs workspace revision **41** with the corrected Khmer spelling of `បាញ់ចានឿក` in the Winter Solstice Festival summary. The catalog retains all event dates, titles and rules from revision 40. The calculation engine remains at 0.6.0.
@@ -9,7 +18,7 @@ Manager 0.6.2 pairs workspace revision **41** with the corrected Khmer spelling 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
 | [Catalog](data/exports/khmer-calendar-data-0.6.2.json) | 135,353 | `7065a5890109cc34012cfc117e2975bd2b39dcacb38791500c81a421d5801106` |
-| [Knowledge companion](data/knowledge.json) | 117,041 | `2c46f23c518db648d9134353d2f131ebff65ba9fc99d2adae7c3e248b5876057` |
+| [Knowledge companion](https://github.com/RSG-KH/khmer-calendar-manager/blob/9b02c361f23142bee45667535fa8511b12a39941/data/knowledge.json) | 117,041 | `2c46f23c518db648d9134353d2f131ebff65ba9fc99d2adae7c3e248b5876057` |
 
 ## 0.6.1 — Verified locally 2026-12-04
 

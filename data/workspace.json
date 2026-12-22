@@ -1,8 +1,8 @@
 {
-  "revision": 41,
+  "revision": 42,
   "data": {
     "schemaVersion": 4,
-    "dataVersion": "0.6.2",
+    "dataVersion": "0.6.3",
     "sources": [
       {
         "id": "akp-national-population-day-2026",
@@ -45869,6 +45869,18 @@
         {
           "section": "Version",
           "id": "0.6.2",
+          "action": "changed"
+        }
+      ]
+    },
+    {
+      "revision": 42,
+      "at": "2026-12-22T04:50:03.880Z",
+      "note": "Release 0.6.3 with revised Khmer and English Dongzhi summaries covering the solstice and Cambodian family traditions.",
+      "changes": [
+        {
+          "section": "Version",
+          "id": "0.6.3",
           "action": "changed"
         }
       ]

@@ -51,6 +51,14 @@ test('knowledge entries are complete and well-formed', () => {
   }
 });
 
+test('the Dongzhi summary explains the family tradition in both languages', () => {
+  const solstice = knowledge.find(e => e.id === 'chinese_winter_solstice')!;
+  assert.match(solstice.summary_km, /សែននំអ៊ី \(冬至\)/u);
+  assert.match(solstice.summary_km, /សែនដូនតា/u);
+  assert.match(solstice.summary_en, /Dongzhi Festival \(冬至\)/u);
+  assert.match(solstice.summary_en, /honor their ancestors and share tangyuan/);
+});
+
 test('one bilingual Learn More article targets only the five independent August 2020 leave rows', () => {
   assert.equal(knowledgeFile.holidayEntries?.length, 1);
   const [article] = knowledgeFile.holidayEntries!;

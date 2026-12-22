@@ -6,13 +6,13 @@ A developer web app for maintaining events, historical facts, translations, sour
 
 ## Status
 
-Manager **v0.6.2** pairs the Schema v4 catalog from workspace revision 41 with the format v2 knowledge companion and **Khmer Calendar Engine v0.6.0**. The changelog records the size and SHA-256 of each data file. [Release checksums](CHANGELOG.md) · [Engine release](https://github.com/RSG-KH/khmer-calendar-engine/releases/tag/v0.6.0)
+Manager **v0.6.3** pairs the Schema v4 catalog from workspace revision 42 with the format v2 knowledge companion and **Khmer Calendar Engine v0.6.0**. The changelog records the size and SHA-256 of each data file. [Release checksums](CHANGELOG.md) · [Engine release](https://github.com/RSG-KH/khmer-calendar-engine/releases/tag/v0.6.0)
 
 - **142 Curated Events**: 115 recurrence rules evaluated dynamically for any year (1800–2200), 27 static date-backed milestones, and 22 reviewed corrections.
 - **Event summaries and holiday notes.** `data/knowledge.json` supplies bilingual Learn More summaries for all 142 catalog events. The catalog stores one bilingual note about the April 13–16, 2020 leave postponement and August 17–21 compensation. A client should show the note once in the source area on each of those nine dates. April retains each festival day's cultural summary and usual Ask AI query. The five independent August holidays share an offline Learn More article about the travel risk and home celebrations. Ask AI uses the note's localized question. [Holiday note and event knowledge formats](docs/data-format.md#shared-holiday-notes)
 - **New Year Arrival Evidence (Schema v3/v4)**: 19 evidenced Moha Sangkran arrival time records (1997, 2009, 2010–2026 unbroken) anchored by National Television of Cambodia (TVK) broadcasts and AKP government releases, with estimated arrival times computed by the engine when no evidenced record exists.
 - **Official holiday calendars for 2016–2027.** The 12 calendars contain 286 active holiday records on 281 distinct dates, plus four cancelled April 2020 leave records. Each carries a bilingual government citation through its row or annual calendar.
-- Workspace revision **41** exports **135,353 bytes**, 41.5% smaller than the last Schema v3 export. The local Data v0.6.0 checkpoint records the original schema migration. Schema v4 shares holiday notes, inherits common holiday fields, and omits rule defaults and derived arrival clock fields.
+- Workspace revision **42** exports **135,353 bytes**, 41.5% smaller than the last Schema v3 export. The local Data v0.6.0 checkpoint records the original schema migration. Schema v4 shares holiday notes, inherits common holiday fields, and omits rule defaults and derived arrival clock fields.
 
 For a complete history of releases, data revisions, and engine upgrades, see **[CHANGELOG.md](CHANGELOG.md)**.
 

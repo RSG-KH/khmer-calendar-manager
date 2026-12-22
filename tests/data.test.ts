@@ -254,8 +254,8 @@ test('workspace catalog contains 12 verified official holiday years (2016–2027
   assert.equal(activeHolidays.length, 286);
   assert.equal(cancelledHolidays.length, 4);
   assert.equal(activeDates.size, 281);
-  assert.equal(catalog.dataVersion, '0.6.2');
-  assert.equal(ws.revision, 41);
+  assert.equal(catalog.dataVersion, '0.6.3');
+  assert.equal(ws.revision, 42);
   const populationDaySource = catalog.sources.find(source => source.id === 'un-world-population-day');
   assert.ok(populationDaySource);
   assert.equal(populationDaySource.publishedOn, undefined, 'the resolution adoption date is not the publication date of the UN background webpage');
@@ -500,12 +500,14 @@ test('release export bytes use LF and match buildExport checksum; v4 importer, p
   const cat = validateCatalog(ws.data);
 
   const built = buildExport(cat);
-  assert.equal(built.filename, 'khmer-calendar-data-0.6.2.json');
+  assert.equal(built.filename, 'khmer-calendar-data-0.6.3.json');
   const current = await readFile(new URL(`../data/exports/${built.filename}`, import.meta.url));
   assert.equal(current.includes('\r\n'), false, 'current export must use LF line endings');
   assert.deepEqual(current, Buffer.from(built.content, 'utf8'));
   assert.equal(current.length, built.manifest.bytes);
   assert.equal(createHash('sha256').update(current).digest('hex'), built.manifest.sha256);
+  const raw062 = await readFile(new URL('../data/exports/khmer-calendar-data-0.6.2.json', import.meta.url));
+  assert.equal(createHash('sha256').update(raw062).digest('hex'), '7065a5890109cc34012cfc117e2975bd2b39dcacb38791500c81a421d5801106');
   const raw061 = await readFile(new URL('../data/exports/khmer-calendar-data-0.6.1.json', import.meta.url));
   assert.equal(createHash('sha256').update(raw061).digest('hex'), '60fb4e956dc5d574daae4271205b355de523607e12a27b22224c726efee550ee');
   const raw060 = await readFile(new URL('../data/exports/khmer-calendar-data-0.6.0.json', import.meta.url));

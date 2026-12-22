@@ -9,7 +9,7 @@ The manager owns the catalog schema. Recurrence configurations use the engine's 
 ```json
 {
   "schemaVersion": 4,
-  "dataVersion": "0.6.2",
+  "dataVersion": "0.6.3",
   "sources": [],
   "events": [],
   "holidayCalendars": [],
@@ -62,7 +62,7 @@ Schema version 2 supports recorded event calendars (`eventCalendars`) to preserv
 For lightweight runtime consumption in downstream applications (Android and PWA), the canonical catalog in `data/workspace.json` streamlines this model:
 - All 9 traditional Chinese festivals (Chinese New Year, Lantern/Spirit Parade, Qingming, Zongzi, Ghost Festival, Mid-Autumn, Winter Solstice, etc.) are computed dynamically across 1900–2100 via `chinese_festival` recurrence rules (`monthPolicy: "cn-reference-utc8"`). Three explicit `overrides` document historical published archive parity for Qingming (2009, 2029) and Zongzi (2013).
 - Remaining non-rule events (27 UNESCO/historical milestones, including the 10 pre-2000 origin dates such as Victory Day 1979-01-07 and Independence 1953-11-09, plus the 1984 Day of Hatred) are modeled directly as first-class `Event` records in `events` with explicit `dates: ["YYYY-MM-DD", ...]`.
-- Schema v4 omits `eventCalendars`. The verified exports are 125,399 bytes for the `0.6.0` schema checkpoint and 135,353 bytes for `0.6.2` at workspace revision 41.
+- Schema v4 omits `eventCalendars`. The verified exports are 125,399 bytes for the `0.6.0` schema checkpoint and 135,353 bytes for `0.6.3` at workspace revision 42.
 - Legacy schema-v1, v2, and v3 catalogs remain validated cleanly on read; upgrades to v4 require empty `eventCalendars` and blank/absent `Event.description`.
 
 ### Standardized official holiday calendars
@@ -107,7 +107,7 @@ Each holiday row can reference a catalog entry in `holidayNotes` through `noteId
 }
 ```
 
-For a client adopting revision 41, display the selected-language paragraph once in the event detail's source area. This paragraph is the complete source display for these nine dates. The holiday rows retain their formal government `sourceIds` and the source records retain their bilingual references.
+For a client adopting revision 42, display the selected-language paragraph once in the event detail's source area. This paragraph is the complete source display for these nine dates. The holiday rows retain their formal government `sourceIds` and the source records retain their bilingual references.
 
 | Dates | Holiday record and evidence | Learn More and Ask AI |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ The April 7 government briefing explained the COVID-19 travel risk behind the po
   "formatVersion": 2,
   "provenance": {
     "note": "Knowledge checked and written by Gemini 3.8 Flash Extended and GPT5.6 Sol High on 2026-09-22.",
-    "catalogDataVersion": "0.6.2"
+    "catalogDataVersion": "0.6.3"
   },
   "entries": [
     {
@@ -221,6 +221,6 @@ example-holiday,Example only,សាកល្បង,2026-07-01,2026-07-02,active,
 
 The data file is the normalized catalog above. Arrays are ordered by stable IDs/year, date and source-ID arrays are sorted, object keys are ordered, and the file ends in one LF newline. History and backups are omitted. The file contains rule definitions and necessary explicit records; recurring date occurrences are calculated by the consumer's engine.
 
-The catalog manifest records `schemaVersion`, `dataVersion`, `engineVersion`, `file`, `sha256` and `bytes`. Its checksum covers the exact UTF-8 bytes of the exported catalog, including the final LF. Before adopting a catalog, verify its checksum and that the consumer supports its schema and engine versions. For Learn More and Ask AI, also distribute `data/knowledge.json` and verify its own checksum. Its `provenance.catalogDataVersion` identifies the matching catalog. [Verified v0.6.2 files and checksums](../CHANGELOG.md)
+The catalog manifest records `schemaVersion`, `dataVersion`, `engineVersion`, `file`, `sha256` and `bytes`. Its checksum covers the exact UTF-8 bytes of the exported catalog, including the final LF. Before adopting a catalog, verify its checksum and that the consumer supports its schema and engine versions. For Learn More and Ask AI, also distribute `data/knowledge.json` and verify its own checksum. Its `provenance.catalogDataVersion` identifies the matching catalog. [Verified v0.6.3 files and checksums](../CHANGELOG.md)
 
 Dates in a cancelled holiday record are retained for audit/display; consumers must exclude cancelled records when determining active public holidays. `coverage: "partial"` means missing dates are unknown, not confirmed non-holidays. Import and export never infer substitute leave from weekends.
